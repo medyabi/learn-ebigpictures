@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lab 4: Azure Policy and Machine Configuration (45 min + 30 min wait) · Windows Server Labs</title>
+<title>Lab 4: Azure Policy and Machine Configuration (30 min + 30 to 60 min wait) · Windows Server Labs</title>
 <meta name="description" content="Hands-on Windows Server 2025 labs: hybrid management with Azure Arc, and Windows Server security.">
 <link rel="stylesheet" href="../assets/site.css">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
@@ -23,37 +23,102 @@
 <main id="content" class="article">
 <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../index.html">Labs</a></li><li><a href="index.html">Hybrid track</a></li></ol></nav>
 <article class="prose">
-<h1 id="lab-4-azure-policy-and-machine-configuration-45-min-30-min-wait">Lab 4: Azure Policy and Machine Configuration</h1><p class="meta"><span class="level l200">Level 200</span><span>Lab</span><span>2 min read</span><span>Lab time: 45 min + 30 min wait</span></p>
+<h1 id="lab-4-azure-policy-and-machine-configuration-30-min-30-to-60-min-wait">Lab 4: Azure Policy and Machine Configuration</h1><p class="meta"><span class="level l200">Level 200</span><span>Lab</span><span>5 min read</span><span>Lab time: 30 min + 30 to 60 min wait</span></p>
 <nav class="pager"><a href="03-hotpatching-with-azure-arc.html">← Lab 3</a> <a href="index.html">Overview</a> <a href="05-azure-monitor.html">Lab 5 →</a></nav>
-<p>In this lab you audit <strong>every</strong> server in a scope from Azure, with one assignment. That's how the customer proves compliance across hundreds of servers. Your server isn't hardened yet — you'll do that in Lab 9 and watch this compliance go up.</p>
-<p><strong>What's the difference?</strong> <strong>Azure Policy</strong> sets rules on Azure resources. <strong>Machine Configuration</strong> (formerly Guest Configuration) carries those rules <strong>inside the operating system</strong>, through the Arc agent. Think of it as Group Policy that works for any server — domain-joined or not, on-premises or in another cloud — with one compliance dashboard.</p>
-<h3 id="steps">Steps</h3>
+<p>In this lab you audit your server against Microsoft's security baseline, from Azure, with one policy assignment. That's how a customer proves compliance across hundreds of servers. Your server isn't hardened yet: you do that in Lab 9 and watch this compliance go up.</p>
+<p><strong>What's the difference?</strong> <strong>Azure Policy</strong> sets rules on Azure resources. <strong>Machine Configuration</strong> (formerly Guest Configuration) carries those rules <strong>inside the operating system</strong>, through the Arc agent. Think of it as Group Policy that works for any server, domain-joined or not, on-premises or in another cloud, with one compliance dashboard.</p>
+<p><strong>Audit or fix?</strong> The policy you use here only <strong>audits</strong> (effect <strong>AuditIfNotExists</strong>): it reads the server's settings and reports. It changes nothing.</p>
+<h3 id="part-a-find-the-policies-for-your-server">Part A — Find the policies for your server</h3>
 <ol>
-<li>In the portal, search for <strong>Policy</strong> &gt; <strong>Definitions</strong>.</li>
-<li>Search for <strong>Windows machines should meet requirements of the Azure compute security baseline</strong> and open it. For Windows Server 2025, this baseline is powered by the same <strong>OSConfig</strong> engine you'll use in Lab 9.</li>
-<li>Select <strong>Assign policy</strong>:<ul>
-<li><strong>Scope</strong>: select your subscription, then <strong>your own resource group</strong>, <code>MTSLab-mtsNN</code>. Not the whole subscription: each engineer audits only their own server.</li>
-<li><strong>Assignment name</strong>: add your user name at the end, for example <code>Azure compute security baseline - mts03</code>, so everyone can find their own in the compliance list.</li>
-<li>If the portal offers to deploy the <strong>Machine Configuration prerequisites</strong>, accept.</li>
-<li><strong>Parameters</strong>: set <strong>Include Arc connected servers</strong> to <strong>true</strong>.</li>
-<li><strong>Review + create</strong> &gt; <strong>Create</strong>.</li>
+<li>In the portal, open your machine: <strong>Azure Arc</strong> &gt; <strong>Machines</strong> &gt; <strong>WS25-VMnn</strong>.</li>
+<li>
+<p>Open <strong>Operations</strong> &gt; <strong>Policies</strong>. No assignment yet: "No assignments to display within the given scope".</p>
+<p><img alt="The Policies page of the server, with no assignment yet" src="../assets/hyb/images-lab04-01-policies-empty.png?v=46ab2348" /></p>
+</li>
+<li>
+<p>Optional, to see what Azure recommends: on <strong>Overview</strong> &gt; <strong>Capabilities</strong>, select the <strong>Policies</strong> card. <strong>Assign recommended policies</strong> lists five Machine Configuration policies, starting with the security baseline you're about to assign. Note the banner: these assignments are <strong>billed monthly</strong> on Arc servers. Close the pane without assigning anything.</p>
+<p><img alt="Assign recommended policies, with the billing note" src="../assets/hyb/images-lab04-02-recommended-policies.png?v=5f4491ae" /></p>
+<div class="alert note"><p class="alert-title">Note</p><p><strong>Talking point:</strong> that monthly charge disappears with <strong>Azure benefits</strong> (Lab 2, Part D). Machine Configuration is one of the services included for servers with Software Assurance or pay-as-you-go.</p></div>
+</li>
+</ol>
+<h3 id="part-b-assign-the-security-baseline">Part B — Assign the security baseline</h3>
+<ol start="4">
+<li>Back on <strong>Policies</strong>, select <strong>Assign policy</strong>.</li>
+<li>
+<p>On <strong>Basics</strong>, next to <strong>Policy definition</strong>, select <strong>…</strong>. Search for <strong>Windows machines should meet requirements of the Azure compute security baseline</strong>, tick it and select <strong>Add</strong>. For Windows Server 2025, this baseline is powered by the same <strong>OSConfig</strong> engine you'll use in Lab 9.</p>
+<p><img alt="Selecting the Azure compute security baseline definition" src="../assets/hyb/images-lab04-03-definition.png?v=b750b1fc" /></p>
+</li>
+<li>
+<p>Still on <strong>Basics</strong>:</p>
+<ul>
+<li><strong>Scope:</strong> already your server, <code>MTSLab-mtsNN/WS25-VMnn</code>, because you started from the machine. Each engineer audits only their own server.</li>
+<li><strong>Version:</strong> keep <code>3.*.*</code>.</li>
+<li><strong>Assignment name:</strong> shorten it and add your user name, for example <code>Azure compute security baseline - mts03</code>, so you find yours in the compliance lists.</li>
+<li><strong>Policy enforcement:</strong> keep <strong>Default</strong>.</li>
+</ul>
+<p><img alt="Basics: scope, definition, version and assignment name" src="../assets/hyb/images-lab04-04-basics.png?v=e0bc216a" /></p>
+<div class="alert note"><p class="alert-title">Note</p><p>The blue banner asks you to assign the <strong>Machine Configuration prerequisite initiative</strong>. Ignore it: that initiative installs the Machine Configuration extension on <strong>Azure VMs</strong>. On an <strong>Arc-enabled server</strong>, it's already built into the Arc agent.</p></div>
+</li>
+<li>
+<p>Select <strong>Next</strong> to go to <strong>Parameters</strong>:</p>
+<ul>
+<li><strong>Include Arc connected servers:</strong> <strong>true</strong>. That's the setting that makes the policy apply to your server.</li>
+<li><strong>Baseline Settings:</strong> leave it <strong>empty</strong>. Empty means the standard baseline. A customer who wants to change some rules uploads their own settings here.</li>
+<li><strong>Effect:</strong> keep <strong>AuditIfNotExists</strong>.</li>
+<li><strong>Remediation Location:</strong> leave <strong>None selected</strong>. It's only used when the policy fixes servers.</li>
+</ul>
+<p><img alt="Parameters: Include Arc connected servers set to true" src="../assets/hyb/images-lab04-05-parameters.png?v=26372313" /></p>
+</li>
+<li>
+<p><strong>Remediation:</strong> don't tick <strong>Create a remediation task</strong>. An audit has nothing to fix.</p>
+<p><img alt="Remediation: no task" src="../assets/hyb/images-lab04-06-remediation.png?v=b00d7440" /></p>
+</li>
+<li>
+<p><strong>Managed identity:</strong> keep the defaults. <strong>Create a Managed Identity</strong> is ticked and greyed out: even in audit mode, the policy creates a small <strong>guest configuration assignment</strong> on the machine, and the identity needs the <strong>Guest Configuration Resource Contributor</strong> role to do it. The identity's location doesn't have to match your server's region.</p>
+<p><img alt="Managed identity with the Guest Configuration Resource Contributor role" src="../assets/hyb/images-lab04-07-managed-identity.png?v=3b3cf74b" /></p>
+</li>
+<li>
+<p><strong>Review + create:</strong> check the scope, the assignment name and <strong>Include Arc connected servers: true</strong>, then select <strong>Create</strong>.</p>
+<p><img alt="Review + create" src="../assets/hyb/images-lab04-08-review.png?v=d9c18b24" /></p>
+</li>
+<li>
+<p>You get <strong>Role Assignments creation succeeded</strong>: the managed identity has its role.</p>
+<p><img alt="Role assignments created" src="../assets/hyb/images-lab04-09-roles-created.png?v=15a70884" /></p>
+</li>
+</ol>
+<h3 id="part-c-read-the-compliance-results">Part C — Read the compliance results</h3>
+<ol start="12">
+<li>
+<p>On <strong>Policies</strong>, select <strong>Refresh</strong>. Your assignment is listed, with <strong>Compliance state: Not started</strong>. The first evaluation takes about <strong>30 minutes</strong>. Start Lab 5 and come back.</p>
+<p><img alt="The new assignment, not evaluated yet" src="../assets/hyb/images-lab04-10-not-started.png?v=bd194b98" /></p>
+</li>
+<li>
+<p>When you come back, select <strong>Refresh</strong>, then your assignment, then your server. Look at the <strong>Compliance reason</strong> column:</p>
+<ul>
+<li><strong>NoComplianceReport:</strong> the Arc agent hasn't sent its report yet. Azure counts the server as non-compliant until the report arrives. Wait another 15 to 30 minutes and refresh. It isn't a failure.</li>
+<li>Once the report is in, select the server to see <strong>each rule</strong>, its expected value and its current value. Many fail: the server still has default settings. Note the failing rules, because Lab 9 fixes most of them.</li>
 </ul>
 </li>
-<li>The first evaluation takes about <strong>30 minutes</strong>. Start Lab 5 and come back.</li>
-<li>Open <strong>Policy</strong> &gt; <strong>Compliance</strong> and select <strong>your</strong> assignment (the one with your name). Your server shows <strong>Compliant</strong> or <strong>Non-compliant</strong>.</li>
-<li>Select your server to see <strong>each rule</strong>, its expected value and its current value. Many will fail — the server still has default settings. Note the failing rules: Lab 9 fixes most of them.</li>
-<li>Open your machine in <strong>Azure Arc</strong> &gt; <strong>Operations</strong> &gt; <strong>Machine Configuration</strong>. You see the same assignment, from the server's point of view.</li>
+<li>
+<p>Open <strong>Operations</strong> &gt; <strong>Machine Configuration</strong>. You see the same baseline assignment from the server's point of view. When its status leaves <strong>Pending</strong>, the report has arrived.</p>
+</li>
 </ol>
+<div class="alert note"><p class="alert-title">Note</p><p><strong>If it's still NoComplianceReport after an hour,</strong> check on the VM that the Machine Configuration services of the Arc agent are running:</p>
+<div class="codeblock"><div class="code-head"><span>PowerShell</span><button type="button" class="copy">Copy</button></div><pre><code>Get-Service GCArcService, ExtensionService
+azcmagent show</code></pre></div>
+<p>Both services should be <strong>Running</strong>, and the agent <strong>Connected</strong>.</p></div>
 <h3 id="check-yourself">Check yourself</h3>
 <ul>
-<li>Why do so many rules fail? (The server still has default settings. Azure Policy here only audits and reports; you harden the server in Lab 9.)</li>
-<li>What's the scope difference with Group Policy? (Azure Policy targets subscriptions, resource groups and tags. GPO targets domains and OUs.)</li>
+<li>Why does the policy need a managed identity, even though it only audits? (It creates a guest configuration assignment resource on the machine, and that needs the Guest Configuration Resource Contributor role.)</li>
+<li>What does <strong>NoComplianceReport</strong> mean? (The agent hasn't reported yet. Wait and refresh.)</li>
+<li>What's the scope difference with Group Policy? (Azure Policy targets management groups, subscriptions, resource groups or a single resource. GPO targets domains and OUs.)</li>
 </ul>
 <h3 id="customer-talking-points">Customer talking points</h3>
 <ul>
-<li><strong>One compliance dashboard</strong> for servers in the datacenter, the edge and other clouds — including servers that aren't in a domain.</li>
+<li><strong>One compliance dashboard</strong> for servers in the datacenter, at the edge and in other clouds, including servers that aren't in a domain.</li>
+<li><strong>Audit first, fix later:</strong> the same baseline can report today and remediate once the customer has checked the impact on their applications.</li>
 <li>Audit reports are ready for <strong>auditors and regulators</strong>, without collecting RSoP from each server.</li>
-<li><strong>Azure Machine Configuration is included</strong> in Windows Server Management enabled by Azure Arc (Part D of Lab 2) for customers with SA or subscription licences.</li>
+<li><strong>Machine Configuration is billed monthly on Arc servers, unless Azure benefits are activated</strong> (Lab 2, Part D) with Software Assurance or pay-as-you-go.</li>
 <li>Good opening question: "How do you prove to your auditors that all your servers follow your security policy?"</li>
 </ul>
 <hr />
@@ -62,7 +127,7 @@
 <p class="source"><a href="https://github.com/medyabi/windows-server2025-Hybrid-lab" rel="noopener">View the source on GitHub</a></p>
 
 </main>
-<aside class="aside-toc" aria-label="In this article"><p>In this article</p><ol><li><a href="#steps">Steps</a></li><li><a href="#check-yourself">Check yourself</a></li><li><a href="#customer-talking-points">Customer talking points</a></li></ol></aside>
+<aside class="aside-toc" aria-label="In this article"><p>In this article</p><ol><li><a href="#part-a-find-the-policies-for-your-server">Part A — Find the policies for your server</a></li><li><a href="#part-b-assign-the-security-baseline">Part B — Assign the security baseline</a></li><li><a href="#part-c-read-the-compliance-results">Part C — Read the compliance results</a></li><li><a href="#check-yourself">Check yourself</a></li><li><a href="#customer-talking-points">Customer talking points</a></li></ol></aside>
 </div>
 <footer class="sitefoot">
   <div class="foot-in">
