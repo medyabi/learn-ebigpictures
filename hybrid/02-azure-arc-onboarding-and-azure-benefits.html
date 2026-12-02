@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lab 2: Azure Arc onboarding and Azure benefits (75 min) · Windows Server Labs</title>
+<title>Lab 2: Azure Arc onboarding and Azure benefits (60 min) · Windows Server Labs</title>
 <meta name="description" content="Hands-on Windows Server 2025 labs: hybrid management with Azure Arc, and Windows Server security.">
 <link rel="stylesheet" href="../assets/site.css">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
@@ -23,44 +23,101 @@
 <main id="content" class="article">
 <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../index.html">Labs</a></li><li><a href="index.html">Hybrid track</a></li></ol></nav>
 <article class="prose">
-<h1 id="lab-2-azure-arc-onboarding-and-azure-benefits-75-min">Lab 2: Azure Arc onboarding and Azure benefits</h1><p class="meta"><span class="level l200">Level 200</span><span>Lab</span><span>4 min read</span><span>Lab time: 75 min</span></p>
+<h1 id="lab-2-azure-arc-onboarding-and-azure-benefits-60-min">Lab 2: Azure Arc onboarding and Azure benefits</h1><p class="meta"><span class="level l200">Level 200</span><span>Lab</span><span>6 min read</span><span>Lab time: 60 min</span></p>
 <nav class="pager"><a href="01-windows-admin-center.html">← Lab 1</a> <a href="index.html">Overview</a> <a href="03-hotpatching-with-azure-arc.html">Lab 3 →</a></nav>
-<p>In this lab your on-premises VM shows up in the Azure portal, next to cloud VMs, and you manage its updates from there. That's the core of every hybrid conversation.</p>
+<p>In this lab your on-premises VM shows up in the Azure portal, next to cloud VMs, and you turn on the Azure benefits that come with Software Assurance. That's the core of every hybrid conversation.</p>
 <p><strong>What is Azure Arc?</strong> Azure Arc projects a server that runs <strong>outside Azure</strong> into Azure as a resource. A small agent, the <strong>Azure Connected Machine agent</strong>, runs on the server and talks to Azure over HTTPS (port 443). Think of it as giving your server an Azure passport: it stays at home, but Azure now knows it, can tag it, apply policy to it and update it.</p>
-<h3 id="steps">Steps</h3>
-<p><strong>Part A — Generate the onboarding script (Azure portal)</strong></p>
+<p><strong>How do you connect it?</strong> Windows Server 2025 has a built-in wizard, <strong>Azure Arc Setup</strong>. It downloads the agent, signs you in to Azure and connects the server, with no script to copy. That's the method in this lab.</p>
+<div class="alert important"><p class="alert-title">Important</p><p><strong>Before you start:</strong> you need an Azure account with rights on the lab resource group. In our lab, the instructor gives you the account, and the resource group is <strong>MTSLab</strong> in <strong>France Central</strong>.</p></div>
+<h3 id="part-a-install-the-agent-with-azure-arc-setup">Part A — Install the agent with Azure Arc Setup</h3>
 <ol>
-<li>Sign in to the <a href="https://portal.azure.com" rel="noopener">Azure portal</a> and create a resource group named <code>rg-presales-&lt;yourname&gt;</code>.</li>
-<li>Search for <strong>Azure Arc</strong> &gt; <strong>Machines</strong> &gt; <strong>Onboard/Create</strong> &gt; <strong>Onboard existing machines</strong>.</li>
-<li>On <strong>Basics</strong>:<ul>
-<li>Pick your subscription and <code>rg-presales-&lt;yourname&gt;</code>.</li>
-<li><strong>Region</strong>: France Central. It supports Windows Admin Center in Azure (Lab 8).</li>
-<li><strong>Operating system</strong>: Windows.</li>
-<li><strong>Connectivity method</strong>: Public endpoint.</li>
-<li><strong>Authentication method</strong>: Authenticate machines manually.</li>
-</ul>
-</li>
-<li>On <strong>Tags</strong>, add <code>Owner = &lt;yourname&gt;</code> and <code>Purpose = presales-lab</code>.</li>
-<li>On <strong>Download and run script</strong>, select <strong>Register</strong> if the resource providers aren't registered yet, then <strong>Download</strong> the script.</li>
-</ol>
-<p><strong>Part B — Run it on your VM</strong></p>
-<ol start="6">
-<li>Copy the script to your VM (RDP clipboard works for text) and run it in <strong>PowerShell as administrator</strong>.</li>
-<li>When prompted, sign in with your Azure account. The script installs the agent and connects the server.</li>
 <li>
-<p>Check the connection from the VM:</p>
-<div class="codeblock"><div class="code-head"><span></span><button type="button" class="copy">Copy</button></div><pre><code>azcmagent show</code></pre></div>
-<p><strong>Agent Status</strong> should be <strong>Connected</strong>. You also see the resource name, resource group and region.</p>
+<p>On your VM, open the <strong>Start</strong> menu and select <strong>Azure Arc Setup</strong>. It's pinned by default on Windows Server 2025. Accept the <strong>User Account Control</strong> prompt.</p>
+<p><img alt="Azure Arc Setup pinned in the Start menu" src="../assets/hyb/images-lab02-01-start-menu.png" /></p>
+</li>
+<li>
+<p>On <strong>Get Started with Azure Arc</strong>, read what Arc gives you, then select <strong>Next</strong>. Selecting Next accepts the licence terms of the agent.</p>
+<p><img alt="Get Started with Azure Arc" src="../assets/hyb/images-lab02-02-get-started.png" /></p>
+</li>
+<li>
+<p>The wizard checks the system requirements, prerequisites, network connection and disk space, then downloads and installs the <strong>Azure Connected Machine agent</strong>. It takes 3 to 5 minutes. When all six lines are green, select <strong>Configure</strong>.</p>
+<p><img alt="All checks passed and the agent installed" src="../assets/hyb/images-lab02-03-installing.png" /></p>
 </li>
 </ol>
-<p><strong>Part C — Manage it from Azure</strong></p>
-<ol start="9">
-<li>In the portal, open <strong>Azure Arc &gt; Machines</strong> and select your server. Look at <strong>Overview</strong> and <strong>Properties</strong>: OS version, cores, memory, IP addresses — an inventory with no extra tool.</li>
-<li>Open <strong>Updates</strong> (Azure Update Manager) &gt; <strong>Check for updates</strong>. After a few minutes you see the missing updates. <strong>Don't install them</strong> — Lab 3 needs them.</li>
-<li>Open <strong>Extensions</strong>. This is how Azure pushes extra capabilities to the server (monitoring, Defender, scripts) without logging in.</li>
+<h3 id="part-b-connect-the-server-to-azure">Part B — Connect the server to Azure</h3>
+<ol start="4">
+<li>
+<p>The <strong>Azure Arc Configuration</strong> wizard opens and lists the steps: sign in, resource details, Software Assurance. Select <strong>Next</strong>.</p>
+<p><img alt="Configure Azure Arc, with the steps on the left" src="../assets/hyb/images-lab02-04-configure.png" /></p>
+</li>
+<li>
+<p><strong>Sign in to Azure:</strong> keep <strong>Azure Global</strong>, then select <strong>Sign in to Azure</strong>. A browser window opens.</p>
+<p><img alt="Sign in to Azure, with the Azure Global cloud selected" src="../assets/hyb/images-lab02-05-sign-in.png" /></p>
+<p>On a Server Core machine, or a server with no browser, use <strong>Generate code</strong> instead and sign in from another device at <code>https://microsoft.com/devicelogin</code>.</p>
+</li>
+<li>
+<p>In the browser, pick your Azure account and enter your password. When you see <strong>Authentication complete</strong>, close the tab and go back to the wizard.</p>
+<p><img alt="Pick an account" src="../assets/hyb/images-lab02-06-pick-account.png" /></p>
+</li>
+<li>
+<p>The wizard shows <strong>You have successfully signed in to Azure as</strong> your account. Select <strong>Next</strong>.</p>
+<p><img alt="Signed in to Azure" src="../assets/hyb/images-lab02-07-signed-in.png" /></p>
+</li>
+<li>
+<p><strong>Resource details:</strong> this is where the server will live in Azure.</p>
+<ul>
+<li><strong>Azure Active Directory Tenant:</strong> your tenant (ours is <strong>MTS Team</strong>).</li>
+<li><strong>Subscription:</strong> your lab subscription.</li>
+<li><strong>Resource Group:</strong> <strong>MTSLab</strong>.</li>
+<li><strong>Azure Region:</strong> <strong>France Central</strong>. It supports Windows Admin Center in Azure, which you use in Lab 8.</li>
+<li><strong>Network Connectivity:</strong> <strong>Public endpoint</strong>. The server talks to Azure directly on port 443. Customers who route traffic through a proxy pick <strong>Proxy Server</strong>.</li>
+</ul>
+<p><img alt="Resource details: tenant, subscription, resource group, region and connectivity" src="../assets/hyb/images-lab02-08-resource-details.png" /></p>
+</li>
+<li>
+<p><strong>Claim Software Assurance benefits:</strong> tick <strong>I attest that I have a license covered by Software Assurance</strong>, then <strong>Next</strong>.</p>
+<p><img alt="The Software Assurance attestation" src="../assets/hyb/images-lab02-09-software-assurance.png" /></p>
+<div class="alert important"><p class="alert-title">Important</p><p><strong>This checkbox is a legal statement.</strong> In our lab, the instructor has confirmed that the licences qualify. With a customer, never tick it for them: it's their attestation, server by server.</p></div>
+</li>
+<li>
+<p>Wait for <strong>Connect server with Azure Arc</strong> and <strong>Software Assurance attestation</strong> to turn green. You see <strong>Connection and configuration successful!</strong> Select <strong>Finish</strong>.</p>
+<p><img alt="Connection and configuration successful" src="../assets/hyb/images-lab02-10-connected.png" /></p>
+</li>
+<li>
+<p>An <strong>Azure Arc</strong> icon is now in the taskbar, next to the clock. Select it: <strong>Status: Connected</strong>, with the server name, resource group, region and agent version.</p>
+<p><img alt="The Azure Arc status from the taskbar" src="../assets/hyb/images-lab02-11-tray-status.png" /></p>
+</li>
+<li>
+<p>Check the same thing from <strong>PowerShell as administrator</strong>:</p>
+<div class="codeblock"><div class="code-head"><span>PowerShell</span><button type="button" class="copy">Copy</button></div><pre><code>azcmagent show</code></pre></div>
+<p><strong>Agent Status</strong> should be <strong>Connected</strong>.</p>
+</li>
 </ol>
-<p><strong>Part D — Activate Azure benefits (Windows Server Management enabled by Azure Arc)</strong></p>
-<p>Why does this matter? A customer with <strong>Software Assurance</strong> or <strong>subscription licences</strong> gets a set of Azure management services for their Arc servers <strong>at no extra cost</strong> — but only after they <strong>attest</strong> it, server by server. Arc doesn't guess it from the licence.</p>
+<h3 id="part-c-find-your-server-in-azure">Part C — Find your server in Azure</h3>
+<ol start="13">
+<li>
+<p>In the taskbar status, select <strong>View machine in Azure</strong>, or go to the <a href="https://portal.azure.com" rel="noopener">Azure portal</a> &gt; <strong>Azure Arc</strong> &gt; <strong>Machines</strong> &gt; <strong>WS25-VMnn</strong>.</p>
+</li>
+<li>
+<p>Look at <strong>Overview</strong> &gt; <strong>Essentials</strong>: status <strong>Connected</strong>, location, operating system and version, agent version. Two lines matter for the next part:</p>
+<ul>
+<li><strong>License type: Automatic VM activation, Licensed.</strong> Your VM is activated by its Hyper-V host, which runs Datacenter.</li>
+<li><strong>Azure benefits: Activated.</strong> That's the attestation you made in step 9.</li>
+</ul>
+<p><img alt="The Arc-enabled server in the Azure portal" src="../assets/hyb/images-lab02-12-portal-overview.png" /></p>
+</li>
+<li>
+<p>Select the <strong>Capabilities</strong> tab. <strong>Hotpatch</strong> shows <strong>Not enrolled</strong>: you turn it on in Lab 3. Note the banner at the top: Hotpatch is free for Windows Server 2025.</p>
+</li>
+<li>
+<p>Open <strong>Operations</strong> &gt; <strong>Updates</strong> (Azure Update Manager) &gt; <strong>Check for updates</strong>. After a few minutes you see the missing updates. <strong>Don't install them now</strong>: Lab 3 needs them.</p>
+</li>
+<li>
+<p>Open <strong>Settings</strong> &gt; <strong>Extensions</strong>. This is how Azure pushes extra capabilities to the server (monitoring, Defender, scripts) without anyone signing in to it.</p>
+</li>
+</ol>
+<h3 id="part-d-check-the-azure-benefits">Part D — Check the Azure benefits</h3>
+<p>Why does this matter? A customer with <strong>Software Assurance</strong> or <strong>subscription licences</strong> gets a set of Azure management services for their Arc servers <strong>at no extra cost</strong>. But only after they <strong>attest</strong> it, server by server: Arc doesn't guess it from the licence. You did this in step 9, during onboarding.</p>
 <p>What the attestation unlocks:</p>
 <div class="table-wrap"><table>
 <thead>
@@ -100,31 +157,37 @@
 </tr>
 </tbody>
 </table></div>
-<div class="alert important"><p class="alert-title">Important</p><p><strong>This checkbox is a legal statement.</strong> In our lab, the instructor confirms the licences qualify before anyone ticks it. With customers, never tick it for them.</p></div>
-<ol start="12">
-<li>
-<p>On your VM, check the agent version. Benefits need <strong>1.47 or later</strong>:</p>
-<div class="codeblock"><div class="code-head"><span></span><button type="button" class="copy">Copy</button></div><pre><code>azcmagent version</code></pre></div>
-</li>
+<ol start="18">
 <li>
 <p>In the portal, open your machine &gt; <strong>Licenses</strong> &gt; <strong>Windows Server</strong>.</p>
 </li>
-<li>Under <strong>License details</strong>, check that <strong>License status</strong> is <strong>Licensed</strong> and <strong>Arc agent status</strong> is <strong>Connected</strong>. Only licensed, connected servers are eligible.</li>
-<li>Under <strong>Azure benefits</strong>, tick <strong>Activate Azure benefits</strong> and select <strong>Confirm</strong>. Within about 10 minutes the benefits show as <strong>Activated</strong>.</li>
-<li>Look at <strong>Pay-as-you-go</strong> on the same page. It's greyed out with "machine must be unlicensed to be eligible". Pay-as-you-go is the other route to the same benefits, for servers without a licence: Windows Server is billed monthly on the Azure subscription.</li>
-<li>To activate many servers at once, use <strong>Azure Arc &gt; Licenses &gt; Azure Benefits - Windows Server</strong>, select the servers and <strong>Activate benefits</strong>.</li>
+<li>
+<p>Under <strong>License details</strong>, check that <strong>License status</strong> is <strong>Licensed</strong> and <strong>Arc agent status</strong> is <strong>Connected</strong>. Only licensed, connected servers are eligible.</p>
+</li>
+<li>
+<p>Under <strong>Azure benefits</strong>, <strong>Activate Azure benefits</strong> is already ticked, from the attestation in the wizard. On a server onboarded without it, you tick it here and select <strong>Confirm</strong>. The benefits show as <strong>Activated</strong> within about 10 minutes.</p>
+<p><img alt="Licenses &gt; Windows Server: licensed, connected, Azure benefits active, pay-as-you-go greyed out" src="../assets/hyb/images-lab02-13-licenses.png" /></p>
+</li>
+<li>
+<p>Look at <strong>Pay-as-you-go</strong> on the same page. It's greyed out: <strong>Cannot activate Pay-as-you-go because machine must be unlicensed to be eligible.</strong> Pay-as-you-go is the other route to the same benefits, for servers without a licence: Windows Server is billed monthly on the Azure subscription.</p>
+</li>
+<li>
+<p>To activate many servers at once, a customer uses <strong>Azure Arc</strong> &gt; <strong>Licenses</strong> &gt; <strong>Azure Benefits - Windows Server</strong>, selects the servers and <strong>Activate benefits</strong>.</p>
+</li>
 </ol>
-<p><strong>Still billed after activation:</strong> Log Analytics ingestion (Change Tracking, Best Practices Assessment, Azure Monitor), the Azure Site Recovery service itself, storage and networking. <strong>Hotpatch</strong> isn't part of this programme — it's available to every Arc-enabled Windows Server 2025, with or without SA.</p>
+<p><strong>Still billed after activation:</strong> Log Analytics ingestion (Change Tracking, Best Practices Assessment, Azure Monitor), the Azure Site Recovery service itself, storage and networking. <strong>Hotpatch</strong> isn't part of this programme: it's available to every Arc-enabled Windows Server 2025, with or without Software Assurance.</p>
 <h3 id="check-yourself">Check yourself</h3>
 <ul>
 <li>Which port must be open outbound for Arc to work? (TCP 443.)</li>
 <li>What happens to the server's workloads if the internet link drops? (Nothing. The server keeps running; Azure just loses visibility until it reconnects.)</li>
+<li>Your customer's servers have no Software Assurance. How can they still get the Azure benefits? (Pay-as-you-go licensing through Arc.)</li>
 </ul>
 <h3 id="customer-talking-points">Customer talking points</h3>
 <ul>
-<li><strong>One control plane</strong> for servers in the datacenter, at the edge, and in other clouds: same portal, same RBAC, same tags, same policy.</li>
+<li><strong>Built into Windows Server 2025:</strong> Azure Arc Setup connects a server in about 10 minutes, with no script. For hundreds of servers, the portal generates a script to deploy at scale.</li>
+<li><strong>One control plane</strong> for servers in the datacenter, at the edge and in other clouds: same portal, same RBAC, same tags, same policy.</li>
+<li><strong>Software Assurance pays off in Azure:</strong> attest once per server and get Update Manager, Machine Configuration, Change Tracking, Windows Admin Center in Azure and more, at no extra cost.</li>
 <li>Connecting a server to Arc is free; some services you turn on afterwards are billed. Check current pricing before quoting a number.</li>
-<li>Arc unlocks Windows Server benefits like <strong>Hotpatch</strong> (Lab 3), <strong>pay-as-you-go licensing</strong> and <strong>security baselines at scale</strong> with Azure Policy.</li>
 <li>Good opening question: "How many tools do you use today to patch and inventory your servers?"</li>
 </ul>
 <hr />
@@ -133,7 +196,7 @@
 <p class="source"><a href="https://github.com/medyabi/windows-server2025-Hybrid-lab" rel="noopener">View the source on GitHub</a></p>
 
 </main>
-<aside class="aside-toc" aria-label="In this article"><p>In this article</p><ol><li><a href="#steps">Steps</a></li><li><a href="#check-yourself">Check yourself</a></li><li><a href="#customer-talking-points">Customer talking points</a></li></ol></aside>
+<aside class="aside-toc" aria-label="In this article"><p>In this article</p><ol><li><a href="#part-a-install-the-agent-with-azure-arc-setup">Part A — Install the agent with Azure Arc Setup</a></li><li><a href="#part-b-connect-the-server-to-azure">Part B — Connect the server to Azure</a></li><li><a href="#part-c-find-your-server-in-azure">Part C — Find your server in Azure</a></li><li><a href="#part-d-check-the-azure-benefits">Part D — Check the Azure benefits</a></li><li><a href="#check-yourself">Check yourself</a></li><li><a href="#customer-talking-points">Customer talking points</a></li></ol></aside>
 </div>
 <footer class="sitefoot">
   <div class="foot-in">
