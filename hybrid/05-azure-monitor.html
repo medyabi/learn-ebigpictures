@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lab 5: Azure Monitor (60 min) · Windows Server Labs</title>
+<title>Lab 5: Azure Monitor (60 min + 30 min wait) · Windows Server Labs</title>
 <meta name="description" content="Hands-on Windows Server 2025 labs: hybrid management with Azure Arc, and Windows Server security.">
 <link rel="stylesheet" href="../assets/site.css">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
@@ -23,42 +23,97 @@
 <main id="content" class="article">
 <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../index.html">Labs</a></li><li><a href="index.html">Hybrid track</a></li></ol></nav>
 <article class="prose">
-<h1 id="lab-5-azure-monitor-60-min">Lab 5: Azure Monitor</h1><p class="meta"><span class="level l200">Level 200</span><span>Lab</span><span>3 min read</span><span>Lab time: 60 min</span></p>
+<h1 id="lab-5-azure-monitor-60-min-30-min-wait">Lab 5: Azure Monitor</h1><p class="meta"><span class="level l200">Level 200</span><span>Lab</span><span>5 min read</span><span>Lab time: 60 min + 30 min wait</span></p>
 <nav class="pager"><a href="04-azure-policy-and-machine-configuration.html">← Lab 4</a> <a href="index.html">Overview</a> <a href="06-change-tracking-and-inventory.html">Lab 6 →</a></nav>
-<p>In this lab you see your server's performance and event logs in Azure, and you query them with KQL. That's the answer to "what replaces SCOM for our hybrid servers?"</p>
+<p>In this lab you see your server's performance in Azure, in ready-made Grafana dashboards, down to each process. Then you collect its event logs and query them. That's the answer to "what replaces SCOM for our hybrid servers?"</p>
 <p><strong>How does it work?</strong> Three pieces work together:</p>
 <ul>
-<li><strong>Azure Monitor Agent (AMA)</strong> — an Arc extension that collects data on the server.</li>
-<li><strong>Data collection rule (DCR)</strong> — says <strong>what</strong> to collect (counters, event logs) and <strong>where</strong> to send it.</li>
-<li><strong>Log Analytics workspace</strong> — the database where the data lands and where you query it with <strong>KQL</strong> (Kusto Query Language).</li>
+<li><strong>Azure Monitor Agent (AMA):</strong> an Arc extension that collects data on the server.</li>
+<li><strong>Data collection rule (DCR):</strong> says <strong>what</strong> to collect (counters, event logs) and <strong>where</strong> to send it.</li>
+<li><strong>The destination:</strong> an <strong>Azure Monitor workspace</strong> for metrics (OpenTelemetry, Prometheus format), and a <strong>Log Analytics workspace</strong> for logs and events, queried with <strong>KQL</strong>.</li>
 </ul>
-<p>Think of the agent as a postman, the DCR as the delivery list, and the workspace as the mailbox.</p>
-<div class="alert warning"><p class="alert-title">Warning</p><p><strong>Cost note:</strong> Azure Monitor isn't part of the Azure benefits. Log Analytics <strong>ingestion is billed</strong> per GB. In the lab, keep collection small and delete the workspace at the end.</p></div>
-<h3 id="steps">Steps</h3>
-<p><strong>Part A — Workspace and VM insights</strong></p>
+<p>Think of the agent as a postman, the DCR as the delivery list, and the workspaces as two mailboxes: one for numbers, one for letters.</p>
+<div class="alert warning"><p class="alert-title">Warning</p><p><strong>Cost note:</strong> Azure Monitor isn't part of the Azure benefits. The OpenTelemetry performance counters and the Grafana dashboards are <strong>at no additional cost</strong>; Log Analytics <strong>ingestion is billed</strong> per GB. In the lab, keep collection small.</p></div>
+<h3 id="part-a-turn-on-monitoring">Part A — Turn on monitoring</h3>
 <ol>
-<li>In the portal, create a <strong>Log Analytics workspace</strong> named <code>law-presales-&lt;yourname&gt;</code> in your resource group, same region as your Arc server. You reuse it in Labs 6 and 8.</li>
-<li>Open your machine in <strong>Azure Arc</strong> &gt; <strong>Monitoring</strong> &gt; <strong>Insights</strong> &gt; <strong>Configure</strong>.</li>
-<li>Select <strong>Customize infrastructure monitoring</strong> and choose your workspace. Then <strong>Review + Enable</strong> &gt; <strong>Enable</strong>. The portal installs the Azure Monitor Agent extension and creates the DCR.</li>
-<li>Open <strong>Extensions</strong> on your machine. You should see <strong>AzureMonitorWindowsAgent</strong> with status <strong>Succeeded</strong>.</li>
-<li>After 10–15 minutes, go back to <strong>Insights</strong> and look at the <strong>Performance</strong> charts: CPU, memory, disk, network.</li>
+<li>
+<p>Open your machine: <strong>Azure Arc</strong> &gt; <strong>Machines</strong> &gt; <strong>WS25-VMnn</strong> &gt; <strong>Monitoring</strong> &gt; <strong>Monitor</strong>. The server is <strong>Connected</strong>, but the banner says <strong>Monitoring isn't enabled by default for Azure Arc VMs</strong>. Select <strong>Configure</strong>.</p>
+<p><img alt="Monitor: unlock performance insights" src="../assets/hyb/images-lab05-01-unlock-insights.png?v=a1781989" /></p>
+</li>
+<li>
+<p><strong>Configure monitor</strong>, <strong>Capabilities</strong> tab:</p>
+<ul>
+<li><strong>Enable detailed metrics:</strong> <strong>OpenTelemetry metrics</strong> ticked. A new <strong>Azure Monitor workspace</strong> and a new <strong>Data Collection Rule</strong> are proposed, in your server's region.</li>
+<li><strong>[Classic] Log-based metrics:</strong> leave it unticked. That's the old way, through Log Analytics, and it's billed.</li>
+<li><strong>Dashboards with Grafana:</strong> included, at no additional cost.</li>
+<li><strong>Enable recommended alerts:</strong> keep it ticked: 7 OpenTelemetry alert rules, with an email to you.</li>
+</ul>
+<p><img alt="Configure monitor: OpenTelemetry metrics, DCR, Grafana and alerts" src="../assets/hyb/images-lab05-02-configure.png?v=8f17ebb8" /></p>
+</li>
+<li>
+<p>Optional: select <strong>Customize infrastructure monitoring</strong> to see what's collected. <strong>Performance counters</strong> (filesystem, disk, memory, network, CPU, uptime) and <strong>per process metrics</strong> (CPU, memory, disk I/O, threads, handles of each process). Close the pane.</p>
+<p><img alt="Customize configuration: the metrics collected" src="../assets/hyb/images-lab05-03-customize.png?v=cbc42ca5" /></p>
+</li>
+<li>
+<p>Select <strong>Review + enable</strong>, check the summary, then <strong>Enable</strong>.</p>
+<p><img alt="Review + enable" src="../assets/hyb/images-lab05-04-review-enable.png?v=4523fcf0" /></p>
+</li>
+<li>
+<p>The page shows <strong>Onboarding in progress</strong>, and the charts show <strong>No data returned</strong>. The portal installs the Azure Monitor Agent extension and creates the DCR and the workspace. It takes a few minutes.</p>
+<p><img alt="Onboarding in progress, no data yet" src="../assets/hyb/images-lab05-05-onboarding.png?v=d6924549" /></p>
+</li>
+<li>
+<p>The notification turns to <strong>Onboarding successful</strong>. Data then takes <strong>15 to 30 minutes</strong> to arrive: be patient, it's normal.</p>
+<p><img alt="Onboarding successful" src="../assets/hyb/images-lab05-06-onboarding-successful.png?v=418145e3" /></p>
+</li>
 </ol>
-<p><strong>Part B — Collect event logs and query them</strong></p>
-<ol start="6">
+<h3 id="part-b-read-the-performance">Part B — Read the performance</h3>
+<ol start="7">
+<li>
+<p>Back on <strong>Monitor</strong> &gt; <strong>Overview</strong>, select <strong>Refresh</strong>. <strong>Availability</strong> and <strong>CPU Utilization %</strong> now draw their first points, on the right of the chart.</p>
+<p><img alt="The first metrics on the Monitor page" src="../assets/hyb/images-lab05-07-metrics.png?v=49917b26" /></p>
+</li>
+<li>
+<p>Open the <strong>Dashboards</strong> tab. Three <strong>featured dashboards</strong> are ready, based on Azure Managed Prometheus: <strong>Default Metrics</strong>, <strong>Detailed Metrics</strong> and <strong>Process Monitoring</strong>.</p>
+<p><img alt="Featured Grafana dashboards" src="../assets/hyb/images-lab05-08-dashboards-gallery.png?v=c1884054" /></p>
+</li>
+<li>
+<p>Open <strong>OpenTelemetry - Default Metrics</strong>: up time, average CPU and memory, then a chart per resource. Some tiles show <strong>No data</strong> for a while; refresh after a few minutes.</p>
+<p><img alt="The Default Metrics dashboard" src="../assets/hyb/images-lab05-09-default-metrics.png?v=62b4d2e8" /></p>
+</li>
+<li>
+<p>Open <strong>OpenTelemetry - Process Monitoring</strong>. Here you see <strong>which process</strong> uses the CPU and since when: on our server, <code>msedge.exe</code> (the browser you're using for the lab), then <code>svchost.exe</code> and <code>dwm.exe</code>. You also see the monitoring agent's own processes, <code>metricsextension.native.exe</code> and <code>azureotelcollector.exe</code>.</p>
+<p><img alt="Top CPU utilization and CPU time by process" src="../assets/hyb/images-lab05-10-process-cpu.png?v=68781530" /></p>
+<p><img alt="Thread count and up time by process" src="../assets/hyb/images-lab05-11-process-threads.png?v=c2f1bc99" /></p>
+</li>
+<li>
+<p>Optional: select <strong>Save As</strong> to keep a copy of a dashboard in your resource group, and find it under <strong>Dashboards with Grafana</strong> &gt; <strong>Saved dashboards</strong>. The first time, the portal registers the <strong>Microsoft.Dashboard</strong> resource provider for the subscription.</p>
+<p><img alt="Saved dashboards" src="../assets/hyb/images-lab05-12-saved-dashboards.png?v=5920ac20" /></p>
+</li>
+<li>
+<p>Search for <strong>Data collection rules</strong> and open the one named <code>msvmi-&lt;region&gt;-ws25-vmnn</code>. In <strong>Data sources</strong>, there's one line: <strong>Otel Performance Counters</strong>, sent to the Azure Monitor workspace. No event logs yet: that's Part C.</p>
+<p><img alt="The DCR created for you: performance counters only" src="../assets/hyb/images-lab05-13-dcr.png?v=d2dccdca" /></p>
+</li>
+</ol>
+<h3 id="part-c-collect-event-logs-and-query-them">Part C — Collect event logs and query them</h3>
+<p>Metrics tell you <strong>that</strong> something is wrong. Event logs tell you <strong>why</strong>. They go to a <strong>Log Analytics workspace</strong>, which you also need for Labs 6 and 8.</p>
+<ol start="13">
+<li>Create a <strong>Log Analytics workspace</strong> named <code>law-mtsNN</code> in your resource group, in the same region as your server.</li>
 <li>Search for <strong>Data collection rules</strong> &gt; <strong>Create</strong>:<ul>
-<li>Name <code>dcr-events-&lt;yourname&gt;</code>, your resource group and region, platform <strong>Windows</strong>.</li>
-<li><strong>Resources</strong>: add your Arc server.</li>
-<li><strong>Collect and deliver</strong>: add a data source <strong>Windows Event Logs</strong>, select <strong>System</strong> and <strong>Application</strong> with levels <strong>Critical</strong>, <strong>Error</strong> and <strong>Warning</strong>. Destination: your workspace.</li>
+<li>Name <code>dcr-events-mtsNN</code>, your resource group and region, platform <strong>Windows</strong>.</li>
+<li><strong>Resources:</strong> add your Arc server.</li>
+<li><strong>Collect and deliver:</strong> add a data source <strong>Windows Event Logs</strong>, select <strong>System</strong> and <strong>Application</strong> with levels <strong>Critical</strong>, <strong>Error</strong> and <strong>Warning</strong>. Destination: your Log Analytics workspace.</li>
 </ul>
 </li>
 <li>
-<p>On your VM, write a test error event:</p>
+<p>On your VM, in <strong>PowerShell as administrator</strong>, write a test error event:</p>
 <div class="codeblock"><div class="code-head"><span>PowerShell</span><button type="button" class="copy">Copy</button></div><pre><code>New-EventLog -LogName Application -Source PresalesLab -ErrorAction SilentlyContinue
 Write-EventLog -LogName Application -Source PresalesLab -EventId 999 -EntryType Error -Message "Presales lab test error"</code></pre></div>
+<p><img alt="Writing a test error to the Application log" src="../assets/hyb/images-lab05-14-test-event.png?v=3c42f6ab" /></p>
 </li>
 <li>
-<p>After about 10 minutes, open your workspace &gt; <strong>Logs</strong> and run:</p>
-<div class="codeblock"><div class="code-head"><span></span><button type="button" class="copy">Copy</button></div><pre><code>Heartbeat
+<p>After about 10 minutes, open your workspace &gt; <strong>Logs</strong>, switch to <strong>KQL mode</strong>, and run:</p>
+<div class="codeblock"><div class="code-head"><span>Kql</span><button type="button" class="copy">Copy</button></div><pre><code>Heartbeat
 | where TimeGenerated &gt; ago(1h)
 | summarize LastSeen = max(TimeGenerated) by Computer
 
@@ -67,19 +122,27 @@ Event
 | project TimeGenerated, Computer, EventID, RenderedDescription</code></pre></div>
 </li>
 <li>
-<p>From the second query, select <strong>New alert rule</strong>. Create an alert that fires when the count is greater than 0, with an action group that emails you. Write the test event again and wait for the mail.</p>
+<p>Try the <strong>Observability Agent</strong> too: on your machine, open <strong>Monitoring</strong> &gt; <strong>Logs</strong>. With <strong>Agent</strong> turned on, ask in plain English, for example <strong>Show recent errors</strong>. It writes and runs the queries for you.</p>
+<p><img alt="The Observability Agent in Logs" src="../assets/hyb/images-lab05-15-observability-agent.png?v=2d3d339b" /></p>
+<div class="alert note"><p class="alert-title">Note</p><p><strong>If the agent finds no tables:</strong> the server isn't sending logs to a Log Analytics workspace yet. The OpenTelemetry metrics from Part A go to the Azure Monitor workspace, not to Logs. Finish steps 13 and 14, wait 10 minutes, then ask again.</p></div>
+</li>
+<li>
+<p>From the <code>Event</code> query, select <strong>New alert rule</strong>. Create an alert that fires when the count is greater than 0, with an action group that emails you. Write the test event again and wait for the mail.</p>
 </li>
 </ol>
 <h3 id="check-yourself">Check yourself</h3>
 <ul>
-<li>What decides which events are collected — the agent or the DCR? (The DCR. One DCR can target many servers.)</li>
-<li>Why does the customer care about the workspace region? (Data residency, and the DCR must be in the same region as the workspace.)</li>
+<li>Where do the OpenTelemetry metrics go, and where do event logs go? (Metrics: the Azure Monitor workspace. Logs: the Log Analytics workspace.)</li>
+<li>What decides which events are collected: the agent or the DCR? (The DCR. One DCR can target many servers.)</li>
+<li>Why can the dashboard show <strong>No data</strong> right after onboarding? (Data takes 15 to 30 minutes to start flowing.)</li>
 </ul>
 <h3 id="customer-talking-points">Customer talking points</h3>
 <ul>
 <li><strong>One monitoring platform</strong> for Azure VMs and on-premises servers, with the same dashboards, queries and alerts.</li>
-<li>A modern path off <strong>SCOM</strong> for hybrid servers — no management servers or SQL databases to run.</li>
-<li>The cost model is <strong>pay per GB ingested</strong>. Help the customer size it: collect what they will act on, not everything.</li>
+<li><strong>Ready-made Grafana dashboards at no additional cost</strong>, down to each process, with no Grafana server to run.</li>
+<li>A modern path off <strong>SCOM</strong> for hybrid servers: no management servers or SQL databases to run.</li>
+<li><strong>AI built in:</strong> the Observability Agent answers questions about the server's telemetry in plain language.</li>
+<li>The cost model: performance counters to the Azure Monitor workspace at no additional cost; <strong>logs billed per GB ingested</strong>. Help the customer size it: collect what they will act on, not everything.</li>
 <li>Good opening question: "How do you know a server is in trouble before users call?"</li>
 </ul>
 <hr />
@@ -88,7 +151,7 @@ Event
 <p class="source"><a href="https://github.com/medyabi/windows-server2025-Hybrid-lab" rel="noopener">View the source on GitHub</a></p>
 
 </main>
-<aside class="aside-toc" aria-label="In this article"><p>In this article</p><ol><li><a href="#steps">Steps</a></li><li><a href="#check-yourself">Check yourself</a></li><li><a href="#customer-talking-points">Customer talking points</a></li></ol></aside>
+<aside class="aside-toc" aria-label="In this article"><p>In this article</p><ol><li><a href="#part-a-turn-on-monitoring">Part A — Turn on monitoring</a></li><li><a href="#part-b-read-the-performance">Part B — Read the performance</a></li><li><a href="#part-c-collect-event-logs-and-query-them">Part C — Collect event logs and query them</a></li><li><a href="#check-yourself">Check yourself</a></li><li><a href="#customer-talking-points">Customer talking points</a></li></ol></aside>
 </div>
 <footer class="sitefoot">
   <div class="foot-in">
