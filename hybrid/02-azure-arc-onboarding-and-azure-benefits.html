@@ -28,7 +28,7 @@
 <p>In this lab your on-premises VM shows up in the Azure portal, next to cloud VMs, and you turn on the Azure benefits that come with Software Assurance. That's the core of every hybrid conversation.</p>
 <p><strong>What is Azure Arc?</strong> Azure Arc projects a server that runs <strong>outside Azure</strong> into Azure as a resource. A small agent, the <strong>Azure Connected Machine agent</strong>, runs on the server and talks to Azure over HTTPS (port 443). Think of it as giving your server an Azure passport: it stays at home, but Azure now knows it, can tag it, apply policy to it and update it.</p>
 <p><strong>How do you connect it?</strong> Windows Server 2025 has a built-in wizard, <strong>Azure Arc Setup</strong>. It downloads the agent, signs you in to Azure and connects the server, with no script to copy. That's the method in this lab.</p>
-<div class="alert important"><p class="alert-title">Important</p><p><strong>Before you start:</strong> you need an Azure account with rights on the lab resource group. In our lab, the instructor gives you the account, and the resource group is <strong>MTSLab</strong> in <strong>France Central</strong>.</p></div>
+<div class="alert important"><p class="alert-title">Important</p><p><strong>Before you start:</strong> you need an Azure account and <strong>your own resource group</strong>. In our lab, the instructor gives you both: the resource group is <strong>MTSLab-mtsNN</strong> (for example <code>MTSLab-mts03</code>), in <strong>France Central</strong>. Your server, and everything you create in the next labs, goes there.</p></div>
 <h3 id="part-a-install-the-agent-with-azure-arc-setup">Part A — Install the agent with Azure Arc Setup</h3>
 <ol>
 <li>
@@ -68,7 +68,7 @@
 <ul>
 <li><strong>Azure Active Directory Tenant:</strong> your tenant (ours is <strong>MTS Team</strong>).</li>
 <li><strong>Subscription:</strong> your lab subscription.</li>
-<li><strong>Resource Group:</strong> <strong>MTSLab</strong>.</li>
+<li><strong>Resource Group:</strong> your own, <strong>MTSLab-mtsNN</strong>. The screenshot shows the instructor's group, <strong>MTSLab</strong>.</li>
 <li><strong>Azure Region:</strong> <strong>France Central</strong>. It supports Windows Admin Center in Azure, which you use in Lab 8.</li>
 <li><strong>Network Connectivity:</strong> <strong>Public endpoint</strong>. The server talks to Azure directly on port 443. Customers who route traffic through a proxy pick <strong>Proxy Server</strong>.</li>
 </ul>

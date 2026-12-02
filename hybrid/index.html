@@ -97,7 +97,7 @@
 <p><strong>What you need:</strong></p>
 <ul>
 <li>RDP access to your VM (name and password from your lab admin).</li>
-<li>From Lab 2: an Azure account with <strong>Contributor</strong> rights on the lab resource group (<strong>MTSLab</strong>). The instructor confirms the licences before you attest Software Assurance (Lab 2), and handles the steps that need more rights: Defender for Servers (Lab 7) and role assignments (Lab 8).</li>
+<li>From Lab 2: an Azure account and <strong>your own resource group</strong>, <code>MTSLab-mtsNN</code>, where you have the <strong>Contributor</strong> and <strong>Resource Policy Contributor</strong> roles (Lab 4 assigns a policy there; Contributor alone can't). The instructor creates the resource groups, confirms the licences before you attest Software Assurance (Lab 2), and handles the steps that need more rights: Defender for Servers (Lab 7) and role assignments (Lab 8).</li>
 <li>Do the labs in order. Labs 6 and 8 reuse the workspace from Lab 5.</li>
 </ul>
 <p><img alt="Lab architecture: one outbound HTTPS connection puts each lab VM under Azure management" src="../assets/hyb/images-lab-architecture.svg" /></p>
@@ -129,6 +129,10 @@
 <tr>
 <td><a href="https://github.com/medyabi/windows-server2025-Hybrid-lab/blob/main/scripts/New-WS2025LabVMs.ps1" rel="noopener"><code>New-WS2025LabVMs.ps1</code></a></td>
 <td>Builds a template VHDX from the Windows Server 2025 ISO (once), then creates the lab VMs as Gen 2 VMs with Secure Boot and vTPM, injects an unattend.xml with the AVMA key, and checks activation. Skips VMs that already exist.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/medyabi/windows-server2025-Hybrid-lab/blob/main/scripts/New-MtsResourceGroups.ps1" rel="noopener"><code>New-MtsResourceGroups.ps1</code></a></td>
+<td>Instructor, once: creates one resource group per engineer (<code>MTSLab-mts01</code> to <code>MTSLab-mts08</code>, France Central), registers the resource providers, and gives each engineer <strong>Contributor</strong> and <strong>Resource Policy Contributor</strong> on their own group only.</td>
 </tr>
 <tr>
 <td><a href="https://github.com/medyabi/windows-server2025-Hybrid-lab/blob/main/scripts/Remove-LabVM.ps1" rel="noopener"><code>Remove-LabVM.ps1</code></a></td>

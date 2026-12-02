@@ -32,14 +32,15 @@
 <li>In the portal, search for <strong>Policy</strong> &gt; <strong>Definitions</strong>.</li>
 <li>Search for <strong>Windows machines should meet requirements of the Azure compute security baseline</strong> and open it. For Windows Server 2025, this baseline is powered by the same <strong>OSConfig</strong> engine you'll use in Lab 9.</li>
 <li>Select <strong>Assign policy</strong>:<ul>
-<li><strong>Scope</strong>: your resource group <code>rg-presales-&lt;yourname&gt;</code>.</li>
+<li><strong>Scope</strong>: select your subscription, then <strong>your own resource group</strong>, <code>MTSLab-mtsNN</code>. Not the whole subscription: each engineer audits only their own server.</li>
+<li><strong>Assignment name</strong>: add your user name at the end, for example <code>Azure compute security baseline - mts03</code>, so everyone can find their own in the compliance list.</li>
 <li>If the portal offers to deploy the <strong>Machine Configuration prerequisites</strong>, accept.</li>
 <li><strong>Parameters</strong>: set <strong>Include Arc connected servers</strong> to <strong>true</strong>.</li>
 <li><strong>Review + create</strong> &gt; <strong>Create</strong>.</li>
 </ul>
 </li>
 <li>The first evaluation takes about <strong>30 minutes</strong>. Start Lab 5 and come back.</li>
-<li>Open <strong>Policy</strong> &gt; <strong>Compliance</strong> and select your assignment. Your server shows <strong>Compliant</strong> or <strong>Non-compliant</strong>.</li>
+<li>Open <strong>Policy</strong> &gt; <strong>Compliance</strong> and select <strong>your</strong> assignment (the one with your name). Your server shows <strong>Compliant</strong> or <strong>Non-compliant</strong>.</li>
 <li>Select your server to see <strong>each rule</strong>, its expected value and its current value. Many will fail — the server still has default settings. Note the failing rules: Lab 9 fixes most of them.</li>
 <li>Open your machine in <strong>Azure Arc</strong> &gt; <strong>Operations</strong> &gt; <strong>Machine Configuration</strong>. You see the same assignment, from the server's point of view.</li>
 </ol>
