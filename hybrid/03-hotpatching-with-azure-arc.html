@@ -23,7 +23,7 @@
 <main id="content" class="article">
 <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../index.html">Labs</a></li><li><a href="index.html">Hybrid track</a></li></ol></nav>
 <article class="prose">
-<h1 id="lab-3-hotpatching-with-azure-arc-45-min">Lab 3: Hotpatching with Azure Arc</h1><p class="meta"><span class="level l200">Level 200</span><span>Lab</span><span>5 min read</span><span>Lab time: 45 min</span></p>
+<h1 id="lab-3-hotpatching-with-azure-arc-45-min">Lab 3: Hotpatching with Azure Arc</h1><p class="meta"><span class="level l200">Level 200</span><span>Lab</span><span>6 min read</span><span>Lab time: 45 min</span></p>
 <nav class="pager"><a href="02-azure-arc-onboarding-and-azure-benefits.html">← Lab 2</a> <a href="index.html">Overview</a> <a href="04-azure-policy-and-machine-configuration.html">Lab 4 →</a></nav>
 <p>In this lab you turn on <strong>Hotpatch</strong> for your server and install security updates with <strong>no reboot</strong>. For a customer running 24/7 workloads, this is the feature that gets attention.</p>
 <p><strong>What is Hotpatch?</strong> A normal security update replaces files on disk, so the server must restart to load them. A hotpatch changes the code <strong>in memory</strong>, while it runs. Think of changing a tyre while the car keeps driving.</p>
@@ -105,17 +105,54 @@ Restart-Computer</code></pre></div>
 <p><img alt="Update settings saved" src="../assets/hyb/images-lab03-10-settings-saved.png?v=f17151f0" /></p>
 </li>
 </ol>
-<h3 id="part-e-install-a-hotpatch-without-a-reboot">Part E — Install a hotpatch, without a reboot</h3>
+<h3 id="part-e-install-updates-without-a-reboot">Part E — Install updates without a reboot</h3>
 <ol start="14">
-<li>Still in <strong>Updates</strong>, select <strong>Check for updates</strong>. After a few minutes you see the missing updates. A hotpatch update is marked as <strong>not needing a reboot</strong>.</li>
-<li>Select <strong>One-time update</strong>, choose the available security update, and install it.</li>
 <li>
-<p>When it finishes, open <strong>History</strong> in Update Manager and look at the <strong>reboot</strong> column. Then check on the VM that it didn't restart:</p>
+<p>Go back to <strong>Overview</strong> &gt; <strong>Capabilities</strong>. Hotpatch shows <strong>Enabled</strong>, and the <strong>Updates</strong> card now shows how many updates are pending, thanks to the periodic assessment.</p>
+<p><img alt="Hotpatch enabled and one pending update" src="../assets/hyb/images-lab03-11-pending-update.png?v=e43f5518" /></p>
+</li>
+<li>
+<p>Open <strong>Operations</strong> &gt; <strong>Updates</strong>. At the top you see your settings: <strong>Periodic assessment: Yes</strong>, <strong>Patch orchestration: N/A</strong>, <strong>Hotpatch: Enabled</strong>. Below, the missing updates, with a <strong>Reboot required</strong> column for each one. Select <strong>Check for updates</strong> if you want a fresh assessment.</p>
+<p><img alt="Recommended updates, with the Reboot required column" src="../assets/hyb/images-lab03-12-recommended-updates.png?v=9b637325" /></p>
+<div class="alert important"><p class="alert-title">Important</p><p><strong>Read the Reboot required column.</strong> It's the heart of this lab. A hotpatch, like a Defender definition update, shows <strong>Never reboots</strong>. A baseline cumulative update shows <strong>Can request reboot</strong>. In our screenshot, taken on 2 December, the only pending update is a Defender definition update: the December hotpatch comes out on Patch Tuesday, 8 December.</p></div>
+</li>
+<li>
+<p>Select <strong>One-time update</strong>. On <strong>Machines</strong>, your server is selected, with its pending updates. Select <strong>Next</strong>.</p>
+<p><img alt="One-time update: the machine is selected" src="../assets/hyb/images-lab03-13-one-time-machines.png?v=5411a086" /></p>
+</li>
+<li>
+<p>On <strong>Updates</strong>, keep <strong>All classifications</strong>. Check the preview: <strong>Reboot status</strong> shows <strong>NeverReboots</strong>. Select <strong>Next</strong>.</p>
+<p><img alt="The updates to install, with their reboot status" src="../assets/hyb/images-lab03-14-one-time-updates.png?v=72d4180b" /></p>
+</li>
+<li>
+<p>On <strong>Properties</strong>, open <strong>Reboot option</strong>:</p>
+<ul>
+<li><strong>Reboot if required:</strong> the default, and what customers use in production.</li>
+<li><strong>Never reboot:</strong> choose this one. It proves the point: if a hotpatch installs with this option, the server never needed a reboot.</li>
+<li><strong>Always reboot:</strong> restarts even when nothing requires it.</li>
+</ul>
+<p>Keep the <strong>Maintenance window</strong> as proposed, then <strong>Next</strong>.</p>
+<p><img alt="Reboot option: Reboot if required, Never reboot, Always reboot" src="../assets/hyb/images-lab03-15-reboot-option.png?v=b53e41b3" /></p>
+</li>
+<li>
+<p>On <strong>Review + install</strong>, check <strong>Reboot option: Never Reboot</strong>, then select <strong>Install</strong>.</p>
+<p><img alt="Review + install" src="../assets/hyb/images-lab03-16-review-install.png?v=f1edaa13" /></p>
+</li>
+<li>
+<p>You get <strong>Install updates request submitted</strong>. Track it in <strong>History</strong>.</p>
+<p><img alt="Install updates request submitted" src="../assets/hyb/images-lab03-17-submitted.png?v=1e2b83e4" /></p>
+</li>
+<li>
+<p>Open the <strong>History</strong> tab. You see every operation on the server: the <strong>Assessment</strong> runs (periodic or manual) and your <strong>Installation</strong>. Wait until it shows <strong>Succeeded</strong>, then select the operation ID to see each update installed.</p>
+<p><img alt="The History tab" src="../assets/hyb/images-lab03-18-history.png?v=d85b5262" /></p>
+</li>
+<li>
+<p>Check on the VM that it didn't restart:</p>
 <div class="codeblock"><div class="code-head"><span>PowerShell</span><button type="button" class="copy">Copy</button></div><pre><code>(Get-Date) - (Get-CimInstance Win32_OperatingSystem).LastBootUpTime</code></pre></div>
 <p>The uptime goes back to your VBS restart in Part B, not to the update.</p>
 </li>
 </ol>
-<div class="alert note"><p class="alert-title">Note</p><p><strong>If no hotpatch shows, or the update still asks for a reboot:</strong> hotpatches come out on Patch Tuesday (the second Tuesday of the month), in hotpatch months only. In a baseline month, or if the server installed a normal cumulative update outside the cycle, it gets regular updates until the next baseline, then hotpatches again. That's a real-world lesson too: Hotpatch works when servers stay on the baseline.</p></div>
+<div class="alert note"><p class="alert-title">Note</p><p><strong>If no hotpatch shows, or an update asks for a reboot:</strong> hotpatches come out on Patch Tuesday (the second Tuesday of the month), in hotpatch months only. In a baseline month (January, April, July, October), or if the server installed a normal cumulative update outside the cycle, it gets regular updates until the next baseline, then hotpatches again. That's a real-world lesson too: Hotpatch works when servers stay on the baseline.</p></div>
 <h3 id="check-yourself">Check yourself</h3>
 <ul>
 <li>How many restarts a year does a hotpatched server need for security updates? (About 4, in baseline months.)</li>
@@ -136,7 +173,7 @@ Restart-Computer</code></pre></div>
 <p class="source"><a href="https://github.com/medyabi/windows-server2025-Hybrid-lab" rel="noopener">View the source on GitHub</a></p>
 
 </main>
-<aside class="aside-toc" aria-label="In this article"><p>In this article</p><ol><li><a href="#part-a-check-the-prerequisites-in-azure">Part A — Check the prerequisites in Azure</a></li><li><a href="#part-b-turn-on-vbs-on-the-server">Part B — Turn on VBS on the server</a></li><li><a href="#part-c-enroll-the-server-in-hotpatch">Part C — Enroll the server in Hotpatch</a></li><li><a href="#part-d-set-up-azure-update-manager">Part D — Set up Azure Update Manager</a></li><li><a href="#part-e-install-a-hotpatch-without-a-reboot">Part E — Install a hotpatch, without a reboot</a></li><li><a href="#check-yourself">Check yourself</a></li><li><a href="#customer-talking-points">Customer talking points</a></li></ol></aside>
+<aside class="aside-toc" aria-label="In this article"><p>In this article</p><ol><li><a href="#part-a-check-the-prerequisites-in-azure">Part A — Check the prerequisites in Azure</a></li><li><a href="#part-b-turn-on-vbs-on-the-server">Part B — Turn on VBS on the server</a></li><li><a href="#part-c-enroll-the-server-in-hotpatch">Part C — Enroll the server in Hotpatch</a></li><li><a href="#part-d-set-up-azure-update-manager">Part D — Set up Azure Update Manager</a></li><li><a href="#part-e-install-updates-without-a-reboot">Part E — Install updates without a reboot</a></li><li><a href="#check-yourself">Check yourself</a></li><li><a href="#customer-talking-points">Customer talking points</a></li></ol></aside>
 </div>
 <footer class="sitefoot">
   <div class="foot-in">
