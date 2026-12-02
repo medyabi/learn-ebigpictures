@@ -23,60 +23,126 @@
 <main id="content" class="article">
 <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../index.html">Labs</a></li><li><a href="index.html">Hybrid track</a></li></ol></nav>
 <article class="prose">
-<h1 id="lab-1-windows-admin-center-45-min">Lab 1: Windows Admin Center</h1><p class="meta"><span class="level l200">Level 200</span><span>Lab</span><span>2 min read</span><span>Lab time: 45 min</span></p>
-<nav class="pager"><a href="index.html">← Overview</a> <a href="index.html">Overview</a> <a href="02-azure-arc-onboarding-and-azure-benefits.html">Lab 2 →</a></nav>
+<h1 id="lab-1-windows-admin-center-45-min">Lab 1: Windows Admin Center</h1><p class="meta"><span class="level l200">Level 200</span><span>Lab</span><span>5 min read</span><span>Lab time: 45 min</span></p>
+<nav class="pager"><a href="index.html">← Overview</a> <a href="02-azure-arc-onboarding-and-azure-benefits.html">Lab 2 →</a></nav>
 <p>By the end of this lab you manage your server from a web browser, with no MMC consoles and no RDP. That's the demo customers remember.</p>
-<p><strong>What is Windows Admin Center (WAC)?</strong> It's a free, browser-based management tool for Windows Server. You install a small <strong>gateway</strong> on one machine, and from there you manage servers, clusters and PCs over the network. Think of it as Server Manager, Event Viewer, Device Manager and PowerShell, all in one browser tab. On Windows Server it listens on port <strong>443</strong>.</p>
-<h3 id="steps">Steps</h3>
+<p><strong>What is Windows Admin Center (WAC)?</strong> It's a free, browser-based management tool for Windows Server. You install a small <strong>gateway</strong> on one machine, and from there you manage servers, clusters and PCs over the network. Think of it as Server Manager, Event Viewer, Device Manager and PowerShell, all in one browser tab.</p>
+<p><strong>Where do you get it?</strong> From the Microsoft <strong>Evaluation Center</strong>. You fill in a short form once, then you download the installer. It's free: the form only registers you for the download.</p>
+<h3 id="part-a-download-windows-admin-center">Part A — Download Windows Admin Center</h3>
 <ol>
-<li>RDP to your VM and open <strong>PowerShell as administrator</strong>.</li>
+<li>Sign in to your lab VM (<strong>WS25-VMnn</strong>) with Remote Desktop, as your <strong>mtsNN</strong> account.</li>
 <li>
-<p>Download the installer:</p>
-<div class="codeblock"><div class="code-head"><span>PowerShell</span><button type="button" class="copy">Copy</button></div><pre><code>Start-BitsTransfer -Source "https://aka.ms/WACdownload" -Destination ".\WindowsAdminCenter.exe"</code></pre></div>
+<p>Open <strong>Microsoft Edge</strong> on the VM and go to the Windows Admin Center page of the Evaluation Center:</p>
+<nav class="pager"><a href="https://www.microsoft.com/evalcenter/download-windows-admin-center" rel="noopener">https://www.microsoft.com/evalcenter/download-windows-admin-center</a></nav>
 </li>
 <li>
-<p>Run <code>.\WindowsAdminCenter.exe</code> and follow the wizard:</p>
+<p>Microsoft asks you to register first, on a page titled <strong>Get started with Windows Admin Center</strong>. Fill in the form with your own details, then submit it. You're taken to the download page.</p>
+<p><img alt="The Windows Admin Center registration form on Microsoft's site" src="../assets/hyb/images-lab01-01-register-form.png" /></p>
+</li>
+<li>
+<p>On the download page, under <strong>English</strong> &gt; <strong>Windows Admin Center</strong>, select <strong>Download now</strong>. The file is about <strong>385 MB</strong> and is named like <code>WindowsAdminCenter2611.exe</code>. The 4 digits are the version: <strong>2611</strong> means year 26, month 11.</p>
+<p><img alt="The download page in the Evaluation Center, with the installer downloading" src="../assets/hyb/images-lab01-02-download-page.png" /></p>
+<div class="alert note"><p class="alert-title">Note</p><p>The other option, <strong>Windows Admin Center in Azure</strong>, is a different product: it runs from the Azure portal and needs no gateway on your network. You'll use it in Lab 8.</p></div>
+</li>
+</ol>
+<h3 id="part-b-install-windows-admin-center">Part B — Install Windows Admin Center</h3>
+<ol start="5">
+<li>
+<p>Open the <strong>Downloads</strong> folder and run the <code>.exe</code>. Accept the <strong>User Account Control</strong> prompt, then select <strong>Next</strong> on the welcome page.</p>
+</li>
+<li>
+<p><strong>Choose your Windows Admin Center mode.</strong> This is new in the v2 installer, and you can only change it by reinstalling:</p>
 <ul>
-<li>Accept the licence terms.</li>
-<li>Choose <strong>Express setup</strong>.</li>
-<li>On <strong>Select TLS certificate</strong>, choose <strong>Generate a self-signed certificate</strong>. It's fine for a lab and expires after 60 days. In production, the customer uses a certificate from their own CA.</li>
-<li>Keep <strong>automatic updates</strong> on, then <strong>Install</strong>.</li>
+<li><strong>Administration Mode:</strong> a light gateway for day-to-day administration. No database, about 10 managed servers, one connection at a time. <strong>Choose this one.</strong></li>
+<li><strong>Virtualization Mode:</strong> a central gateway for Hyper-V, clusters and storage at scale, with its own PostgreSQL database, up to 1,000 servers and role-based access for teams. It needs a dedicated server.</li>
 </ul>
+<p><img alt="The two Windows Admin Center modes in the installer" src="../assets/hyb/images-lab01-03-mode.png" /></p>
 </li>
-<li>Tick <strong>Start Windows Admin Center</strong> and select <strong>Finish</strong>. Sign in with your local <strong>Administrator</strong> account.</li>
-<li>Your server appears under <strong>All connections</strong>. Click it and take the tour:<ul>
-<li><strong>Overview</strong>: CPU, memory, disk and network in real time.</li>
+<li>
+<p><strong>Select installation mode:</strong> keep <strong>Express setup</strong>. On Windows Server, it sets up remote access on port <strong>443</strong> and opens the firewall for it.</p>
+<p><img alt="Express setup selected" src="../assets/hyb/images-lab01-04-express-setup.png" /></p>
+</li>
+<li>
+<p><strong>Select TLS certificate:</strong> choose <strong>Generate a self-signed certificate (expires in 60 days)</strong>. That's fine for a lab. In production, the customer uses a certificate from their own certificate authority.</p>
+<p><img alt="Self-signed certificate selected" src="../assets/hyb/images-lab01-05-tls-certificate.png" /></p>
+</li>
+<li>
+<p><strong>Automatic updates:</strong> keep <strong>Install updates automatically (recommended)</strong>.</p>
+<p><img alt="Automatic updates turned on" src="../assets/hyb/images-lab01-06-automatic-updates.png" /></p>
+</li>
+<li>
+<p><strong>Send diagnostic data to Microsoft:</strong> keep <strong>Required diagnostic data</strong>, then <strong>Next</strong>.</p>
+</li>
+<li>
+<p><strong>Ready to Install:</strong> read the summary before you select <strong>Install</strong>. You should see <strong>Express setup</strong>, <strong>HTML Form Login</strong>, <strong>Remote access</strong>, external port <strong>443</strong>, the self-signed certificate, and your VM's name as the address.</p>
+<p><img alt="The summary before installing" src="../assets/hyb/images-lab01-07-ready-to-install.png" /></p>
+</li>
+<li>
+<p>The installation takes a few minutes. Select <strong>Finish</strong>. A <strong>Windows Admin Center</strong> shortcut is now on the desktop.</p>
+<p><img alt="Installation complete" src="../assets/hyb/images-lab01-08-finish.png" /></p>
+</li>
+</ol>
+<h3 id="part-c-sign-in-and-take-the-tour">Part C — Sign in and take the tour</h3>
+<ol start="13">
+<li>
+<p>Double-click the <strong>Windows Admin Center</strong> shortcut. Edge opens <code>https://ws25-vmnn</code> (your VM's name).</p>
+</li>
+<li>
+<p>Edge warns <strong>Your connection isn't private</strong> (<code>NET::ERR_CERT_AUTHORITY_INVALID</code>). That's expected: the certificate is self-signed, so no authority vouches for it. Select <strong>Advanced</strong> &gt; <strong>Continue to ws25-vmnn (unsafe)</strong>.</p>
+<p><img alt="The certificate warning, with Continue to ws25-vm01 (unsafe)" src="../assets/hyb/images-lab01-09-certificate-warning.png" /></p>
+<div class="alert important"><p class="alert-title">Important</p><p>This warning is exactly what a customer sees in a proof of concept. The fix in production is a certificate from a trusted authority, and that's a good conversation to have.</p></div>
+</li>
+<li>
+<p>Sign in with your VM account, <code>WS25-VMnn\mtsNN</code>, and its password.</p>
+<p><img alt="The Windows Admin Center sign-in page" src="../assets/hyb/images-lab01-10-sign-in.png" /></p>
+</li>
+<li>
+<p>Under <strong>All connections</strong>, your server is already listed as <strong>ws25-vmnn [Gateway]</strong>, managed as your account. Select it.</p>
+<p><img alt="All connections, with the gateway server listed" src="../assets/hyb/images-lab01-11-all-connections.png" /></p>
+</li>
+<li>
+<p>Look at the <strong>Overview</strong>: computer name, Windows Server 2025 Datacenter, memory, disk, processors, Defender status. The live charts for CPU, memory and network are further down the page. Then try these tools in the left menu:</p>
+<ul>
 <li><strong>Events</strong>, <strong>Services</strong>, <strong>Processes</strong>: what you would normally do in three different consoles.</li>
 <li><strong>PowerShell</strong>: a remote PowerShell session in the browser.</li>
 </ul>
+<p><img alt="The server overview in Windows Admin Center" src="../assets/hyb/images-lab01-12-overview.png" /></p>
+<div class="alert note"><p class="alert-title">Note</p><p>If you see <strong>This server has a reboot pending</strong>, restart the VM when you've finished this lab, with <strong>Restart</strong> at the top of the Overview page.</p></div>
 </li>
-<li>Make a real change from WAC:<ul>
-<li><strong>Roles &amp; features</strong> &gt; install <strong>Windows Server Backup</strong>.</li>
-<li><strong>Firewall</strong> &gt; create an inbound rule allowing <strong>TCP 8080</strong>.</li>
-<li><strong>Updates</strong> &gt; check for updates. Don't install them yet — we need this VM for Lab 3.</li>
+<li>
+<p>Make real changes from Windows Admin Center:</p>
+<ul>
+<li><strong>Roles &amp; features</strong> &gt; tick <strong>Windows Server Backup</strong> &gt; <strong>Install</strong>.</li>
+<li><strong>Firewall</strong> &gt; <strong>Incoming rules</strong> &gt; <strong>New rule</strong>: allow <strong>TCP 8080</strong>, name it <code>Lab - TCP 8080</code>.</li>
+<li><strong>Updates</strong>: look at what's available, with <strong>MSRC Severity</strong> and <strong>Reboot required</strong> for each update. <strong>Don't install them now</strong>: in Lab 3 you install updates with Hotpatch, without a reboot.</li>
 </ul>
+<p><img alt="The Updates tool, listing the available updates" src="../assets/hyb/images-lab01-13-updates.png" /></p>
 </li>
-<li>Open <strong>Azure hybrid center</strong> and look at the services offered. You'll use Azure Arc in Lab 2.</li>
+<li>
+<p>Open <strong>Azure hybrid center</strong> in the left menu and look at the services offered. You'll connect this server to Azure Arc in Lab 2.</p>
+</li>
 </ol>
 <h3 id="check-yourself">Check yourself</h3>
 <ul>
-<li>Why does the customer need only <strong>one</strong> WAC gateway for many servers?</li>
-<li>What would you change before putting WAC in production? (A trusted certificate, and who's allowed to sign in.)</li>
+<li>Why does a customer need only <strong>one</strong> Windows Admin Center gateway for many servers?</li>
+<li>Which mode would you propose to a customer with 200 Hyper-V hosts and a team of admins? (Virtualization Mode.)</li>
+<li>What would you change before putting Windows Admin Center in production? (A trusted certificate, and who's allowed to sign in.)</li>
 </ul>
 <h3 id="customer-talking-points">Customer talking points</h3>
 <ul>
-<li>WAC is <strong>included with Windows Server</strong> at no extra cost. No agent is installed on the managed servers.</li>
+<li>Windows Admin Center is <strong>included with Windows Server</strong> at no extra cost. No agent is installed on the managed servers.</li>
+<li><strong>Two modes:</strong> Administration Mode for an admin's day-to-day work, Virtualization Mode for a central, multi-admin gateway that manages Hyper-V and clusters at scale.</li>
 <li>It replaces most of the MMC tools and works great for <strong>Server Core</strong>, where there's no desktop to RDP into.</li>
 <li>It's the easy on-ramp to hybrid: from the same browser, connect servers to <strong>Azure Arc</strong>, backup and monitoring.</li>
-<li>Good opening question: "How do your admins manage servers today — RDP to each one?"</li>
+<li>Good opening question: "How do your admins manage servers today: RDP to each one?"</li>
 </ul>
 <hr />
-<nav class="pager"><a href="index.html">← Overview</a> <a href="index.html">Overview</a> <a href="02-azure-arc-onboarding-and-azure-benefits.html">Lab 2 →</a></nav>
+<nav class="pager"><a href="index.html">← Overview</a> <a href="02-azure-arc-onboarding-and-azure-benefits.html">Lab 2 →</a></nav>
 </article>
 <p class="source"><a href="https://github.com/medyabi/windows-server2025-Hybrid-lab" rel="noopener">View the source on GitHub</a></p>
 
 </main>
-<aside class="aside-toc" aria-label="In this article"><p>In this article</p><ol><li><a href="#steps">Steps</a></li><li><a href="#check-yourself">Check yourself</a></li><li><a href="#customer-talking-points">Customer talking points</a></li></ol></aside>
+<aside class="aside-toc" aria-label="In this article"><p>In this article</p><ol><li><a href="#part-a-download-windows-admin-center">Part A — Download Windows Admin Center</a></li><li><a href="#part-b-install-windows-admin-center">Part B — Install Windows Admin Center</a></li><li><a href="#part-c-sign-in-and-take-the-tour">Part C — Sign in and take the tour</a></li><li><a href="#check-yourself">Check yourself</a></li><li><a href="#customer-talking-points">Customer talking points</a></li></ol></aside>
 </div>
 <footer class="sitefoot">
   <div class="foot-in">
