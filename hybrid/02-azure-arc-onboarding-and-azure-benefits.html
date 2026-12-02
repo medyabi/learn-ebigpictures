@@ -33,35 +33,35 @@
 <ol>
 <li>
 <p>On your VM, open the <strong>Start</strong> menu and select <strong>Azure Arc Setup</strong>. It's pinned by default on Windows Server 2025. Accept the <strong>User Account Control</strong> prompt.</p>
-<p><img alt="Azure Arc Setup pinned in the Start menu" src="../assets/hyb/images-lab02-01-start-menu.png" /></p>
+<p><img alt="Azure Arc Setup pinned in the Start menu" src="../assets/hyb/images-lab02-01-start-menu.png?v=d81ad344" /></p>
 </li>
 <li>
 <p>On <strong>Get Started with Azure Arc</strong>, read what Arc gives you, then select <strong>Next</strong>. Selecting Next accepts the licence terms of the agent.</p>
-<p><img alt="Get Started with Azure Arc" src="../assets/hyb/images-lab02-02-get-started.png" /></p>
+<p><img alt="Get Started with Azure Arc" src="../assets/hyb/images-lab02-02-get-started.png?v=63f9b95f" /></p>
 </li>
 <li>
 <p>The wizard checks the system requirements, prerequisites, network connection and disk space, then downloads and installs the <strong>Azure Connected Machine agent</strong>. It takes 3 to 5 minutes. When all six lines are green, select <strong>Configure</strong>.</p>
-<p><img alt="All checks passed and the agent installed" src="../assets/hyb/images-lab02-03-installing.png" /></p>
+<p><img alt="All checks passed and the agent installed" src="../assets/hyb/images-lab02-03-installing.png?v=b29af7ca" /></p>
 </li>
 </ol>
 <h3 id="part-b-connect-the-server-to-azure">Part B — Connect the server to Azure</h3>
 <ol start="4">
 <li>
 <p>The <strong>Azure Arc Configuration</strong> wizard opens and lists the steps: sign in, resource details, Software Assurance. Select <strong>Next</strong>.</p>
-<p><img alt="Configure Azure Arc, with the steps on the left" src="../assets/hyb/images-lab02-04-configure.png" /></p>
+<p><img alt="Configure Azure Arc, with the steps on the left" src="../assets/hyb/images-lab02-04-configure.png?v=31b2fae1" /></p>
 </li>
 <li>
 <p><strong>Sign in to Azure:</strong> keep <strong>Azure Global</strong>, then select <strong>Sign in to Azure</strong>. A browser window opens.</p>
-<p><img alt="Sign in to Azure, with the Azure Global cloud selected" src="../assets/hyb/images-lab02-05-sign-in.png" /></p>
+<p><img alt="Sign in to Azure, with the Azure Global cloud selected" src="../assets/hyb/images-lab02-05-sign-in.png?v=392f8b2d" /></p>
 <p>On a Server Core machine, or a server with no browser, use <strong>Generate code</strong> instead and sign in from another device at <code>https://microsoft.com/devicelogin</code>.</p>
 </li>
 <li>
 <p>In the browser, pick your Azure account and enter your password. When you see <strong>Authentication complete</strong>, close the tab and go back to the wizard.</p>
-<p><img alt="Pick an account" src="../assets/hyb/images-lab02-06-pick-account.png" /></p>
+<p><img alt="Pick an account" src="../assets/hyb/images-lab02-06-pick-account.png?v=8c6906ec" /></p>
 </li>
 <li>
 <p>The wizard shows <strong>You have successfully signed in to Azure as</strong> your account. Select <strong>Next</strong>.</p>
-<p><img alt="Signed in to Azure" src="../assets/hyb/images-lab02-07-signed-in.png" /></p>
+<p><img alt="Signed in to Azure" src="../assets/hyb/images-lab02-07-signed-in.png?v=506df42b" /></p>
 </li>
 <li>
 <p><strong>Resource details:</strong> this is where the server will live in Azure.</p>
@@ -72,20 +72,20 @@
 <li><strong>Azure Region:</strong> <strong>France Central</strong>. It supports Windows Admin Center in Azure, which you use in Lab 8.</li>
 <li><strong>Network Connectivity:</strong> <strong>Public endpoint</strong>. The server talks to Azure directly on port 443. Customers who route traffic through a proxy pick <strong>Proxy Server</strong>.</li>
 </ul>
-<p><img alt="Resource details: tenant, subscription, resource group, region and connectivity" src="../assets/hyb/images-lab02-08-resource-details.png" /></p>
+<p><img alt="Resource details: tenant, subscription, resource group, region and connectivity" src="../assets/hyb/images-lab02-08-resource-details.png?v=c2a6eace" /></p>
 </li>
 <li>
 <p><strong>Claim Software Assurance benefits:</strong> tick <strong>I attest that I have a license covered by Software Assurance</strong>, then <strong>Next</strong>.</p>
-<p><img alt="The Software Assurance attestation" src="../assets/hyb/images-lab02-09-software-assurance.png" /></p>
+<p><img alt="The Software Assurance attestation" src="../assets/hyb/images-lab02-09-software-assurance.png?v=378d486a" /></p>
 <div class="alert important"><p class="alert-title">Important</p><p><strong>This checkbox is a legal statement.</strong> In our lab, the instructor has confirmed that the licences qualify. With a customer, never tick it for them: it's their attestation, server by server.</p></div>
 </li>
 <li>
 <p>Wait for <strong>Connect server with Azure Arc</strong> and <strong>Software Assurance attestation</strong> to turn green. You see <strong>Connection and configuration successful!</strong> Select <strong>Finish</strong>.</p>
-<p><img alt="Connection and configuration successful" src="../assets/hyb/images-lab02-10-connected.png" /></p>
+<p><img alt="Connection and configuration successful" src="../assets/hyb/images-lab02-10-connected.png?v=239c8d98" /></p>
 </li>
 <li>
 <p>An <strong>Azure Arc</strong> icon is now in the taskbar, next to the clock. Select it: <strong>Status: Connected</strong>, with the server name, resource group, region and agent version.</p>
-<p><img alt="The Azure Arc status from the taskbar" src="../assets/hyb/images-lab02-11-tray-status.png" /></p>
+<p><img alt="The Azure Arc status from the taskbar" src="../assets/hyb/images-lab02-11-tray-status.png?v=38050f34" /></p>
 </li>
 <li>
 <p>Check the same thing from <strong>PowerShell as administrator</strong>:</p>
@@ -104,7 +104,7 @@
 <li><strong>License type: Automatic VM activation, Licensed.</strong> Your VM is activated by its Hyper-V host, which runs Datacenter.</li>
 <li><strong>Azure benefits: Activated.</strong> That's the attestation you made in step 9.</li>
 </ul>
-<p><img alt="The Arc-enabled server in the Azure portal" src="../assets/hyb/images-lab02-12-portal-overview.png" /></p>
+<p><img alt="The Arc-enabled server in the Azure portal" src="../assets/hyb/images-lab02-12-portal-overview.png?v=9be70681" /></p>
 </li>
 <li>
 <p>Select the <strong>Capabilities</strong> tab. <strong>Hotpatch</strong> shows <strong>Not enrolled</strong>: you turn it on in Lab 3. Note the banner at the top: Hotpatch is free for Windows Server 2025.</p>
@@ -166,7 +166,7 @@
 </li>
 <li>
 <p>Under <strong>Azure benefits</strong>, <strong>Activate Azure benefits</strong> is already ticked, from the attestation in the wizard. On a server onboarded without it, you tick it here and select <strong>Confirm</strong>. The benefits show as <strong>Activated</strong> within about 10 minutes.</p>
-<p><img alt="Licenses &gt; Windows Server: licensed, connected, Azure benefits active, pay-as-you-go greyed out" src="../assets/hyb/images-lab02-13-licenses.png" /></p>
+<p><img alt="Licenses &gt; Windows Server: licensed, connected, Azure benefits active, pay-as-you-go greyed out" src="../assets/hyb/images-lab02-13-licenses.png?v=4dab0505" /></p>
 </li>
 <li>
 <p>Look at <strong>Pay-as-you-go</strong> on the same page. It's greyed out: <strong>Cannot activate Pay-as-you-go because machine must be unlicensed to be eligible.</strong> Pay-as-you-go is the other route to the same benefits, for servers without a licence: Windows Server is billed monthly on the Azure subscription.</p>

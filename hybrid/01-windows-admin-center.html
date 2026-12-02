@@ -37,11 +37,11 @@
 </li>
 <li>
 <p>Microsoft asks you to register first, on a page titled <strong>Get started with Windows Admin Center</strong>. Fill in the form with your own details, then submit it. You're taken to the download page.</p>
-<p><img alt="The Windows Admin Center registration form on Microsoft's site" src="../assets/hyb/images-lab01-01-register-form.png" /></p>
+<p><img alt="The Windows Admin Center registration form on Microsoft's site" src="../assets/hyb/images-lab01-01-register-form.png?v=2e33e46a" /></p>
 </li>
 <li>
 <p>On the download page, under <strong>English</strong> &gt; <strong>Windows Admin Center</strong>, select <strong>Download now</strong>. The file is about <strong>385 MB</strong> and is named like <code>WindowsAdminCenter2611.exe</code>. The 4 digits are the version: <strong>2611</strong> means year 26, month 11.</p>
-<p><img alt="The download page in the Evaluation Center, with the installer downloading" src="../assets/hyb/images-lab01-02-download-page.png" /></p>
+<p><img alt="The download page in the Evaluation Center, with the installer downloading" src="../assets/hyb/images-lab01-02-download-page.png?v=2eda1777" /></p>
 <div class="alert note"><p class="alert-title">Note</p><p>The other option, <strong>Windows Admin Center in Azure</strong>, is a different product: it runs from the Azure portal and needs no gateway on your network. You'll use it in Lab 8.</p></div>
 </li>
 </ol>
@@ -56,30 +56,30 @@
 <li><strong>Administration Mode:</strong> a light gateway for day-to-day administration. No database, about 10 managed servers, one connection at a time. <strong>Choose this one.</strong></li>
 <li><strong>Virtualization Mode:</strong> a central gateway for Hyper-V, clusters and storage at scale, with its own PostgreSQL database, up to 1,000 servers and role-based access for teams. It needs a dedicated server.</li>
 </ul>
-<p><img alt="The two Windows Admin Center modes in the installer" src="../assets/hyb/images-lab01-03-mode.png" /></p>
+<p><img alt="The two Windows Admin Center modes in the installer" src="../assets/hyb/images-lab01-03-mode.png?v=14f17e41" /></p>
 </li>
 <li>
 <p><strong>Select installation mode:</strong> keep <strong>Express setup</strong>. On Windows Server, it sets up remote access on port <strong>443</strong> and opens the firewall for it.</p>
-<p><img alt="Express setup selected" src="../assets/hyb/images-lab01-04-express-setup.png" /></p>
+<p><img alt="Express setup selected" src="../assets/hyb/images-lab01-04-express-setup.png?v=89be837b" /></p>
 </li>
 <li>
 <p><strong>Select TLS certificate:</strong> choose <strong>Generate a self-signed certificate (expires in 60 days)</strong>. That's fine for a lab. In production, the customer uses a certificate from their own certificate authority.</p>
-<p><img alt="Self-signed certificate selected" src="../assets/hyb/images-lab01-05-tls-certificate.png" /></p>
+<p><img alt="Self-signed certificate selected" src="../assets/hyb/images-lab01-05-tls-certificate.png?v=fcec9222" /></p>
 </li>
 <li>
 <p><strong>Automatic updates:</strong> keep <strong>Install updates automatically (recommended)</strong>.</p>
-<p><img alt="Automatic updates turned on" src="../assets/hyb/images-lab01-06-automatic-updates.png" /></p>
+<p><img alt="Automatic updates turned on" src="../assets/hyb/images-lab01-06-automatic-updates.png?v=2d625490" /></p>
 </li>
 <li>
 <p><strong>Send diagnostic data to Microsoft:</strong> keep <strong>Required diagnostic data</strong>, then <strong>Next</strong>.</p>
 </li>
 <li>
 <p><strong>Ready to Install:</strong> read the summary before you select <strong>Install</strong>. You should see <strong>Express setup</strong>, <strong>HTML Form Login</strong>, <strong>Remote access</strong>, external port <strong>443</strong>, the self-signed certificate, and your VM's name as the address.</p>
-<p><img alt="The summary before installing" src="../assets/hyb/images-lab01-07-ready-to-install.png" /></p>
+<p><img alt="The summary before installing" src="../assets/hyb/images-lab01-07-ready-to-install.png?v=9b637bd0" /></p>
 </li>
 <li>
 <p>The installation takes a few minutes. Select <strong>Finish</strong>. A <strong>Windows Admin Center</strong> shortcut is now on the desktop.</p>
-<p><img alt="Installation complete" src="../assets/hyb/images-lab01-08-finish.png" /></p>
+<p><img alt="Installation complete" src="../assets/hyb/images-lab01-08-finish.png?v=da1359c1" /></p>
 </li>
 </ol>
 <h3 id="part-c-sign-in-and-take-the-tour">Part C — Sign in and take the tour</h3>
@@ -89,16 +89,16 @@
 </li>
 <li>
 <p>Edge warns <strong>Your connection isn't private</strong> (<code>NET::ERR_CERT_AUTHORITY_INVALID</code>). That's expected: the certificate is self-signed, so no authority vouches for it. Select <strong>Advanced</strong> &gt; <strong>Continue to ws25-vmnn (unsafe)</strong>.</p>
-<p><img alt="The certificate warning, with Continue to ws25-vm01 (unsafe)" src="../assets/hyb/images-lab01-09-certificate-warning.png" /></p>
+<p><img alt="The certificate warning, with Continue to ws25-vm01 (unsafe)" src="../assets/hyb/images-lab01-09-certificate-warning.png?v=294e2e7c" /></p>
 <div class="alert important"><p class="alert-title">Important</p><p>This warning is exactly what a customer sees in a proof of concept. The fix in production is a certificate from a trusted authority, and that's a good conversation to have.</p></div>
 </li>
 <li>
 <p>Sign in with your VM account, <code>WS25-VMnn\mtsNN</code>, and its password.</p>
-<p><img alt="The Windows Admin Center sign-in page" src="../assets/hyb/images-lab01-10-sign-in.png" /></p>
+<p><img alt="The Windows Admin Center sign-in page" src="../assets/hyb/images-lab01-10-sign-in.png?v=7f8746d2" /></p>
 </li>
 <li>
 <p>Under <strong>All connections</strong>, your server is already listed as <strong>ws25-vmnn [Gateway]</strong>, managed as your account. Select it.</p>
-<p><img alt="All connections, with the gateway server listed" src="../assets/hyb/images-lab01-11-all-connections.png" /></p>
+<p><img alt="All connections, with the gateway server listed" src="../assets/hyb/images-lab01-11-all-connections.png?v=1fc3f327" /></p>
 </li>
 <li>
 <p>Look at the <strong>Overview</strong>: computer name, Windows Server 2025 Datacenter, memory, disk, processors, Defender status. The live charts for CPU, memory and network are further down the page. Then try these tools in the left menu:</p>
@@ -106,7 +106,7 @@
 <li><strong>Events</strong>, <strong>Services</strong>, <strong>Processes</strong>: what you would normally do in three different consoles.</li>
 <li><strong>PowerShell</strong>: a remote PowerShell session in the browser.</li>
 </ul>
-<p><img alt="The server overview in Windows Admin Center" src="../assets/hyb/images-lab01-12-overview.png" /></p>
+<p><img alt="The server overview in Windows Admin Center" src="../assets/hyb/images-lab01-12-overview.png?v=9e2f5774" /></p>
 <div class="alert note"><p class="alert-title">Note</p><p>If you see <strong>This server has a reboot pending</strong>, restart the VM when you've finished this lab, with <strong>Restart</strong> at the top of the Overview page.</p></div>
 </li>
 <li>
@@ -116,7 +116,7 @@
 <li><strong>Firewall</strong> &gt; <strong>Incoming rules</strong> &gt; <strong>New rule</strong>: allow <strong>TCP 8080</strong>, name it <code>Lab - TCP 8080</code>.</li>
 <li><strong>Updates</strong>: look at what's available, with <strong>MSRC Severity</strong> and <strong>Reboot required</strong> for each update. <strong>Don't install them now</strong>: in Lab 3 you install updates with Hotpatch, without a reboot.</li>
 </ul>
-<p><img alt="The Updates tool, listing the available updates" src="../assets/hyb/images-lab01-13-updates.png" /></p>
+<p><img alt="The Updates tool, listing the available updates" src="../assets/hyb/images-lab01-13-updates.png?v=e330eee1" /></p>
 </li>
 <li>
 <p>Open <strong>Azure hybrid center</strong> in the left menu and look at the services offered. You'll connect this server to Azure Arc in Lab 2.</p>

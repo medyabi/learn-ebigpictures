@@ -170,7 +170,12 @@ def rewrite_url(url, repo, src_rel, out_rel, is_img=False):
     target = posixpath.normpath(posixpath.join(posixpath.dirname(src_rel), path))
     if is_img:
         if os.path.isfile(os.path.join(ROOTS[repo], target)):
-            return rel(out_rel, copy_asset(repo, target))
+            # ?v=<content hash>: a changed screenshot gets a new URL, so browsers and
+            # the GitHub Pages cache can't keep showing the old one
+            import hashlib
+            with open(os.path.join(ROOTS[repo], target), "rb") as fh:
+                v = hashlib.md5(fh.read()).hexdigest()[:8]
+            return rel(out_rel, copy_asset(repo, target)) + "?v=" + v
         return url
     key = (repo, target)
     if key in pages:
