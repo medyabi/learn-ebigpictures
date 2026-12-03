@@ -23,7 +23,7 @@
 <main id="content" class="article">
 <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../index.html">Labs</a></li><li><a href="index.html">Hybrid track</a></li></ol></nav>
 <article class="prose">
-<h1 id="lab-5-azure-monitor-60-min-30-min-wait">Lab 5: Azure Monitor</h1><p class="meta"><span class="level l200">Level 200</span><span>Lab</span><span>6 min read</span><span>Lab time: 60 min + 30 min wait</span></p>
+<h1 id="lab-5-azure-monitor-60-min-30-min-wait">Lab 5: Azure Monitor</h1><p class="meta"><span class="level l200">Level 200</span><span>Lab</span><span>5 min read</span><span>Lab time: 60 min + 30 min wait</span></p>
 <nav class="pager"><a href="04-azure-policy-and-machine-configuration.html">← Lab 4</a> <a href="index.html">Overview</a> <a href="06-change-tracking-and-inventory.html">Lab 6 →</a></nav>
 <p>In this lab you see your server's performance in Azure, in ready-made Grafana dashboards, down to each process. Then you collect its event logs and query them. That's the answer to "what replaces SCOM for our hybrid servers?"</p>
 <p><strong>How does it work?</strong> Three pieces work together:</p>
@@ -106,30 +106,26 @@
 </ul>
 </li>
 <li>
-<p>On your VM, in <strong>PowerShell as administrator</strong>, write a test error event:</p>
-<div class="codeblock"><div class="code-head"><span>PowerShell</span><button type="button" class="copy">Copy</button></div><pre><code>New-EventLog -LogName Application -Source PresalesLab -ErrorAction SilentlyContinue
-Write-EventLog -LogName Application -Source PresalesLab -EventId 999 -EntryType Error -Message "Presales lab test error"</code></pre></div>
-<p><img alt="Writing a test error to the Application log" src="../assets/hyb/images-lab05-14-test-event.png?v=3c42f6ab" /></p>
-</li>
-<li>
 <p>After about 10 minutes, open your workspace &gt; <strong>Logs</strong>, switch to <strong>KQL mode</strong>, and run:</p>
 <div class="codeblock"><div class="code-head"><span>Kql</span><button type="button" class="copy">Copy</button></div><pre><code>Heartbeat
 | where TimeGenerated &gt; ago(1h)
 | summarize LastSeen = max(TimeGenerated) by Computer
 
 Event
-| where Source == "PresalesLab"
-| project TimeGenerated, Computer, EventID, RenderedDescription</code></pre></div>
+| where TimeGenerated &gt; ago(24h) and EventLevelName == "Error"
+| project TimeGenerated, Computer, Source, EventID, RenderedDescription</code></pre></div>
 </li>
 <li>
-<p>Try the <strong>Observability Agent</strong> too: on your machine, open <strong>Monitoring</strong> &gt; <strong>Logs</strong>. With <strong>Agent</strong> turned on, ask in plain English, for example <strong>Show recent errors</strong>. It writes and runs the queries for you.</p>
+<p>Try the <strong>Observability Agent</strong> too: on your machine, open <strong>Monitoring</strong> &gt; <strong>Logs</strong>. With <strong>Agent</strong> turned on, ask in plain English. Start with <strong>check the state of WS25-VMnn</strong>: it reads the machine's state from Azure (connected, provisioning, Machine Configuration and extension services, OS). It works even before Log Analytics is set up.</p>
+<p><img alt="The agent reports the state of the server" src="../assets/hyb/images-lab05-14-agent-state.png?v=ba18d16c" /></p>
+<p>Then ask <strong>Show recent errors</strong>. It writes and runs the queries for you.</p>
 <p><img alt="The Observability Agent in Logs" src="../assets/hyb/images-lab05-15-observability-agent.png?v=2d3d339b" /></p>
 <p>If you ask before steps 13 and 14, the agent says so itself: the machine is <strong>Connected</strong> and healthy, but it needs <strong>the Log Analytics workspace that collects the events</strong> to find Windows event log errors.</p>
 <p><img alt="The agent finds no log errors yet and asks for a Log Analytics workspace" src="../assets/hyb/images-lab05-16-agent-no-logs.png?v=64012935" /></p>
-<div class="alert note"><p class="alert-title">Note</p><p><strong>Why?</strong> The OpenTelemetry metrics from Part A go to the Azure Monitor workspace, not to Logs. Finish steps 13 and 14, wait 10 minutes, then ask again: your <code>PresalesLab</code> test error should come up.</p></div>
+<div class="alert note"><p class="alert-title">Note</p><p><strong>Why?</strong> The OpenTelemetry metrics from Part A go to the Azure Monitor workspace, not to Logs. Finish steps 13 and 14, wait 10 minutes, then ask again.</p></div>
 </li>
 <li>
-<p>From the <code>Event</code> query, select <strong>New alert rule</strong>. Create an alert that fires when the count is greater than 0, with an action group that emails you. Write the test event again and wait for the mail.</p>
+<p>From the <code>Event</code> query, select <strong>New alert rule</strong>. Create an alert that fires when the count is greater than 0, with an action group that emails you.</p>
 </li>
 </ol>
 <h3 id="check-yourself">Check yourself</h3>
