@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lab 6: Change Tracking and Inventory (45 min) · Windows Server Labs</title>
+<title>Lab 6: Change Tracking and Inventory (45 min + 30 to 60 min wait) · Windows Server Labs</title>
 <meta name="description" content="Hands-on Windows Server 2025 labs: hybrid management with Azure Arc, and Windows Server security.">
 <link rel="stylesheet" href="../assets/site.css">
 <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
@@ -23,29 +23,82 @@
 <main id="content" class="article">
 <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../index.html">Labs</a></li><li><a href="index.html">Hybrid track</a></li></ol></nav>
 <article class="prose">
-<h1 id="lab-6-change-tracking-and-inventory-45-min">Lab 6: Change Tracking and Inventory</h1><p class="meta"><span>Lab</span><span>2 min read</span><span>Lab time: 45 min</span></p>
+<h1 id="lab-6-change-tracking-and-inventory-45-min-30-to-60-min-wait">Lab 6: Change Tracking and Inventory</h1><p class="meta"><span>Lab</span><span>4 min read</span><span>Lab time: 45 min + 30 to 60 min wait</span></p>
 <nav class="pager"><a href="05-azure-monitor.html">← Lab 5</a> <a href="index.html">Overview</a> <a href="07-microsoft-defender-for-cloud.html">Lab 7 →</a></nav>
-<p>In this lab you get a live inventory of your server — software, services, files, registry — and you catch a change someone made. It answers the classic incident question: "what changed on this server last night?"</p>
-<p><strong>What is it?</strong> Change Tracking and Inventory keeps a record of what's installed and running on each server, and logs <strong>every change</strong> with a timestamp. Think of it as a CCTV camera on the server's configuration. It uses the Azure Monitor Agent from Lab 5 and sends data to a Log Analytics workspace.</p>
+<p>In this lab you get a live inventory of your server (software, services, files, registry) and you catch a change someone made. It answers the classic incident question: "what changed on this server last night?"</p>
+<p><strong>What is it?</strong> Change Tracking and Inventory keeps a record of what's installed and running on each server, and logs <strong>every change</strong> with a timestamp. Think of it as a CCTV camera on the server's configuration. It uses the <strong>Azure Monitor Agent</strong> and sends its data to a <strong>Log Analytics workspace</strong>.</p>
 <div class="alert warning"><p class="alert-title">Warning</p><p><strong>Cost note:</strong> the service is included in the Azure benefits (Lab 2, Part D). The <strong>Log Analytics ingestion</strong> it generates is still billed.</p></div>
-<h3 id="steps">Steps</h3>
+<h3 id="part-a-create-your-log-analytics-workspace">Part A — Create your Log Analytics workspace</h3>
+<p>Change Tracking stores its data in a Log Analytics workspace. You create your own, in your own resource group. Skip this part if you already created it in Lab 5, Part C.</p>
 <ol>
-<li>Open your machine in <strong>Azure Arc</strong> &gt; <strong>Operations</strong> &gt; <strong>Change tracking</strong>.</li>
-<li>Select <strong>Enable change tracking and inventory feature with AMA</strong> &gt; <strong>Enable</strong>. The portal installs the <strong>ChangeTracking-Windows</strong> extension and creates a DCR named <code>ct-dcr-…</code>. Wait a few minutes for the deployment notification.</li>
-<li>Open <strong>Operations</strong> &gt; <strong>Inventory</strong> &gt; <strong>Software</strong>. Find <strong>Windows Admin Center</strong> — you installed it in Lab 1. Look at <strong>Services</strong> too.</li>
 <li>
-<p>Make some changes on your VM, as an admin "doing something at night":</p>
+<p>Open your machine: <strong>Azure Arc</strong> &gt; <strong>Machines</strong> &gt; <strong>WS25-VMnn</strong> &gt; <strong>Operations</strong> &gt; <strong>Change tracking</strong>. The page asks for a <strong>Data Collection Rule</strong> and a <strong>Log Analytics Workspace</strong>.</p>
+<p><img alt="Enable change tracking and inventory with AMA" src="../assets/hyb/images-lab06-01-enable-page.png?v=6896988d" /></p>
+<p>The workspace list may offer a <strong>DefaultWorkspace-…</strong> in <strong>defaultresourcegroup-weu</strong>. <strong>Don't use it:</strong> it's outside your resource group and your region (you don't have rights on it), and everyone's data would be mixed in it.</p>
+</li>
+<li>
+<p>In another browser tab, search for <strong>Log Analytics workspaces</strong> &gt; <strong>Create</strong>:</p>
+<ul>
+<li><strong>Resource group:</strong> your own, <code>MTSLab-mtsNN</code>.</li>
+<li><strong>Name:</strong> <code>MTSnn-WS</code>, for example <code>MTS03-WS</code>.</li>
+<li><strong>Region:</strong> <strong>France Central</strong>, like your server.</li>
+</ul>
+<p><img alt="Create the workspace: resource group, name and region" src="../assets/hyb/images-lab06-02-workspace-basics.png?v=83d33648" /></p>
+</li>
+<li>
+<p>Optional, on <strong>Tags</strong>: add <code>Environment : Hybrid</code>. Then <strong>Review + Create</strong>. The pricing tier is <strong>Pay-as-you-go (Per GB 2018)</strong>: you pay for the data ingested and kept. Select <strong>Create</strong>.</p>
+<p><img alt="Review + Create" src="../assets/hyb/images-lab06-03-workspace-review.png?v=d00505fa" /></p>
+</li>
+<li>
+<p>After a minute, the workspace is <strong>Active</strong>, in <strong>France Central</strong>.</p>
+<p><img alt="The new workspace" src="../assets/hyb/images-lab06-04-workspace-created.png?v=cde27fec" /></p>
+</li>
+</ol>
+<h3 id="part-b-turn-on-change-tracking">Part B — Turn on Change Tracking</h3>
+<ol start="5">
+<li>
+<p>Back on <strong>Change tracking</strong>, select <strong>Refresh</strong>. In <strong>Data Collection Rule</strong>, choose <strong>New Default Data Collection Rule</strong>. Don't pick the other rules in the list: <code>msvmi-…</code> collects the OpenTelemetry metrics of Lab 5, and <code>defaultazuremonitorworkspace-…</code> belongs to the Azure Monitor workspace.</p>
+<p><img alt="Choose New Default Data Collection Rule" src="../assets/hyb/images-lab06-05-dcr-choices.png?v=f0cf6940" /></p>
+</li>
+<li>
+<p>In <strong>Log Analytics Workspace</strong>, choose your <code>MTSnn-WS</code>. You see <strong>Ready to enable</strong>. Select <strong>Enable</strong>.</p>
+<p><img alt="Ready to enable, with your workspace" src="../assets/hyb/images-lab06-06-ready-to-enable.png?v=e6196861" /></p>
+</li>
+<li>
+<p>Stay on the page while it deploys. The portal creates the rule in <strong>your</strong> resource group and installs the <strong>ChangeTracking-Windows</strong> extension. You get <strong>Deployment succeeded</strong> and <strong>Onboarded!! Kindly refresh the browser</strong>. Press <strong>F5</strong>.</p>
+<p><img alt="Deployment succeeded: onboarded" src="../assets/hyb/images-lab06-07-onboarded.png?v=f68c7900" /></p>
+</li>
+<li>
+<p><strong>Change tracking</strong> now shows <strong>0</strong> changes: <strong>No changes detected in this time window</strong>. That's normal. The service first takes a reference inventory; only what changes <strong>after</strong> it is listed.</p>
+<p><img alt="No changes yet, right after enabling" src="../assets/hyb/images-lab06-08-no-changes-yet.png?v=d78aa184" /></p>
+</li>
+</ol>
+<h3 id="part-c-make-a-change-and-catch-it">Part C — Make a change and catch it</h3>
+<ol start="9">
+<li>
+<p>Wait <strong>15 to 30 minutes</strong>, then open <strong>Operations</strong> &gt; <strong>Inventory</strong>. When <strong>Software</strong> and <strong>Windows Services</strong> list items, the first inventory has arrived. Find <strong>Windows Admin Center</strong>, which you installed in Lab 1.</p>
+</li>
+<li>
+<p>On your VM, in <strong>PowerShell as administrator</strong>, act like an admin "doing something at night":</p>
 <div class="codeblock"><div class="code-head"><span>PowerShell</span><button type="button" class="copy">Copy</button></div><pre><code>Stop-Service -Name Spooler
 Set-Service  -Name Spooler -StartupType Disabled
 Install-WindowsFeature -Name Telnet-Client</code></pre></div>
+<p><img alt="Stopping and disabling Print Spooler, adding Telnet Client" src="../assets/hyb/images-lab06-09-make-changes.png?v=c7fb4a03" /></p>
 </li>
 <li>
-<p>Wait. Changes can take <strong>up to 30 minutes</strong> to appear. Use the time to check Lab 4 compliance.</p>
+<p>Also install a small program, to see a <strong>software</strong> change:</p>
+<div class="codeblock"><div class="code-head"><span>PowerShell</span><button type="button" class="copy">Copy</button></div><pre><code>winget install 7zip.7zip</code></pre></div>
+<p>The first time, answer <strong>Y</strong> to accept the Microsoft Store source terms.</p>
+<p><img alt="Installing 7-Zip with winget" src="../assets/hyb/images-lab06-10-install-7zip.png?v=bfd031bf" /></p>
 </li>
-<li>Back in <strong>Change tracking</strong>, look at the <strong>Changes</strong> list. Filter on <strong>Services</strong>: you see the Print Spooler state and startup type change, with the time.</li>
 <li>
-<p>Query the same data in your workspace &gt; <strong>Logs</strong>:</p>
-<div class="codeblock"><div class="code-head"><span></span><button type="button" class="copy">Copy</button></div><pre><code>ConfigurationChange
+<p>Wait about <strong>30 minutes</strong>, then <strong>Refresh</strong> on <strong>Change tracking</strong>. <strong>Print Spooler</strong> shows up as <strong>Modified</strong>, category <strong>Windows Services</strong>, with the time. Select <strong>View</strong> in <strong>Change history</strong> to see the old and new values (state, startup type).</p>
+<p><img alt="Three service changes detected, including Print Spooler" src="../assets/hyb/images-lab06-11-changes.png?v=bea78cef" /></p>
+<p>You may also see services you didn't touch, like <strong>Smart Card Device Enumeration Service</strong>: Windows starts and stops some services on its own. That's real life too, and why you filter. Software changes, like 7-Zip, are collected less often than services: refresh again later. Telnet Client is a Windows <strong>feature</strong>, not installed software, so it may not show up.</p>
+</li>
+<li>
+<p>Query the same data in your workspace &gt; <strong>Logs</strong> (KQL mode):</p>
+<div class="codeblock"><div class="code-head"><span>Kql</span><button type="button" class="copy">Copy</button></div><pre><code>ConfigurationChange
 | where TimeGenerated &gt; ago(2h)
 | project TimeGenerated, Computer, ConfigChangeType, SvcName, SoftwareName, SvcState, SvcStartupType
 | order by TimeGenerated desc</code></pre></div>
@@ -56,18 +109,21 @@ Install-WindowsFeature -Name Telnet-Client</code></pre></div>
 <li>
 <p>Put things back:</p>
 <div class="codeblock"><div class="code-head"><span>PowerShell</span><button type="button" class="copy">Copy</button></div><pre><code>Set-Service -Name Spooler -StartupType Automatic
-Start-Service -Name Spooler</code></pre></div>
+Start-Service -Name Spooler
+Uninstall-WindowsFeature -Name Telnet-Client
+winget uninstall 7zip.7zip</code></pre></div>
 </li>
 </ol>
 <h3 id="check-yourself">Check yourself</h3>
 <ul>
-<li>Where does Change Tracking get its data path from? (The Azure Monitor Agent and a Change Tracking DCR.)</li>
-<li>Why does the security team like this? (A change that shouldn't have happened is visible with a time and a server name — the start of an investigation.)</li>
+<li>Why does the page show 0 changes right after you enable it? (It first takes a reference inventory; only later changes are listed.)</li>
+<li>Where does Change Tracking send its data? (Through the Azure Monitor Agent and a Change Tracking DCR, to a Log Analytics workspace.)</li>
+<li>Why does the security team like this? (A change that shouldn't have happened is visible with a time and a server name: the start of an investigation.)</li>
 </ul>
 <h3 id="customer-talking-points">Customer talking points</h3>
 <ul>
 <li>An always-on <strong>inventory and change log</strong> for every server, like a CMDB that updates itself.</li>
-<li>Faster troubleshooting: "it worked yesterday" becomes a list of exact changes.</li>
+<li>Faster troubleshooting: "it worked yesterday" becomes a list of exact changes, with before and after values.</li>
 <li><strong>Included</strong> with Software Assurance or subscription licences through Windows Server Management enabled by Azure Arc; only ingestion is billed.</li>
 <li>Good opening question: "When an application breaks, how long does it take to find what changed?"</li>
 </ul>
@@ -77,7 +133,7 @@ Start-Service -Name Spooler</code></pre></div>
 <p class="source"><a href="https://github.com/medyabi/windows-server2025-Hybrid-lab" rel="noopener">View the source on GitHub</a></p>
 
 </main>
-<aside class="aside-toc" aria-label="In this article"><p>In this article</p><ol><li><a href="#steps">Steps</a></li><li><a href="#check-yourself">Check yourself</a></li><li><a href="#customer-talking-points">Customer talking points</a></li></ol></aside>
+<aside class="aside-toc" aria-label="In this article"><p>In this article</p><ol><li><a href="#part-a-create-your-log-analytics-workspace">Part A — Create your Log Analytics workspace</a></li><li><a href="#part-b-turn-on-change-tracking">Part B — Turn on Change Tracking</a></li><li><a href="#part-c-make-a-change-and-catch-it">Part C — Make a change and catch it</a></li><li><a href="#check-yourself">Check yourself</a></li><li><a href="#customer-talking-points">Customer talking points</a></li></ol></aside>
 </div>
 <footer class="sitefoot">
   <div class="foot-in">
