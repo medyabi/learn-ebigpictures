@@ -79,8 +79,10 @@ add("azl", "00-overview.md", "azure-local/index.html")
 for _f, _t in azl_files:
     add("azl", _f, f"azure-local/{_f[:-3]}.html")
 add("hyb", "README.md", "hybrid/index.html")
-add("hyb", "foundations/README.md", "foundations/index.html")
-for f in sorted(os.listdir(os.path.join(HYB, "foundations"))):
+SHOW_FOUNDATIONS = False   # Level 100 not ready yet: kept in the repo, not published
+if SHOW_FOUNDATIONS:
+  add("hyb", "foundations/README.md", "foundations/index.html")
+for f in (sorted(os.listdir(os.path.join(HYB, "foundations"))) if SHOW_FOUNDATIONS else []):
     if f.endswith(".md") and f != "README.md":
         add("hyb", f"foundations/{f}", f"foundations/{f[:-3]}.html")
 for f in sorted(os.listdir(os.path.join(HYB, "labs"))):
@@ -430,13 +432,13 @@ def azl_pager(out_rel):
     return f'<nav class="pager">{prev}{nxt}</nav>'
 
 
-LEVEL = {"foundations": 100, "hybrid": 200, "security": 300}
+LEVEL = {"foundations": 100, "hybrid": 200, "security": 300} if SHOW_FOUNDATIONS else {}
 
 
 def shell(out_rel, title, body, track=None, extra="", head="", kind="Article"):
     css = rel(out_rel, "assets/site.css")
     home = rel(out_rel, "index.html")
-    nav = [("Foundations", "foundations/index.html", "foundations"), ("Hybrid", "hybrid/index.html", "hybrid"),
+    nav = ([("Foundations", "foundations/index.html", "foundations")] if SHOW_FOUNDATIONS else []) + [("Hybrid", "hybrid/index.html", "hybrid"),
            ("Security", "security/index.html", "security"),
            ("Azure Local", "azure-local/index.html", "azlocal"),
            ("Lab access", "https://access.ebigpictures.com/", "access"),
@@ -539,39 +541,23 @@ def home_page():
   <div class="wrap">
     <p class="kicker">Windows Server 2025 · Azure Arc · Security · Azure Local</p>
     <h1>Learn hybrid cloud by doing it</h1>
-    <p class="lede">A Windows Server learning path from Level 100 to 500, plus Azure Local. Take an on-premises server and manage it from Azure. Watch an attack, build the control that stops it, and prove that it works. And deploy Azure Local in a nested lab, with every real-world error and its fix.</p>
-    <p class="cta"><a class="btn primary" href="foundations/index.html">Start at Level 100</a><a class="btn" href="hybrid/index.html">Jump to the hybrid labs</a></p>
+    <p class="lede">Three hands-on tracks. Take an on-premises server and manage it from Azure. Watch an attack, build the control that stops it, and prove that it works. And deploy Azure Local in a nested lab, with every real-world error and its fix.</p>
+    <p class="cta"><a class="btn primary" href="hybrid/index.html">Start the hybrid track</a><a class="btn" href="security/setup.html">Build the security lab</a></p>
   </div>
 </section>
 
 <div class="wrap">
-<h2 class="section-title">The learning path</h2>
-<ol class="levels">
-  <li class="l100"><a href="foundations/index.html"><span class="lv">Level 100</span><strong>Foundations</strong><span>Editions, licensing, roles, admin tools, storage</span></a></li>
-  <li class="l200"><a href="hybrid/index.html"><span class="lv">Level 200</span><strong>Hybrid with Azure Arc</strong><span>Arc, Hotpatch, Policy, Monitor, Defender</span></a></li>
-  <li class="l300"><a href="security/index.html"><span class="lv">Level 300</span><strong>Securing Windows Server</strong><span>Attack, then build the control that stops it</span></a></li>
-  <li class="l400 soon"><div><span class="lv">Level 400 · coming</span><strong>Windows Server HCI</strong><span>Failover clustering, Storage Spaces Direct, SDN</span></div></li>
-  <li class="l500 soon"><div><span class="lv">Level 500 · coming</span><strong>Architecture scenarios</strong><span>Design a customer solution, then check yourself</span></div></li>
-</ol>
-
 <h2 class="section-title">Browse the tracks</h2>
 <div class="cards">
   <article class="card">
-    <div class="card-head"><span class="ico c-yellow">{ICONS['foundations']}</span><div><p class="card-kicker">Level 100 · {n_fnd} labs</p>
-    <h3><a href="foundations/index.html">Windows Server 2025 foundations</a></h3></div></div>
-    <p>For new presales engineers. Meet Windows Server 2025, pick the right edition and size a licence, add roles, manage the server with SConfig and PowerShell, and compare NTFS and ReFS. No Azure needed.</p>
-    <ol class="mini">{fnd_list}</ol>
-    <p class="card-foot"><a href="foundations/index.html">Start Level 100 ›</a></p>
-  </article>
-  <article class="card">
-    <div class="card-head"><span class="ico c-blue">{ICONS['hybrid']}</span><div><p class="card-kicker">Level 200 · {n_hyb} labs</p>
+    <div class="card-head"><span class="ico c-blue">{ICONS['hybrid']}</span><div><p class="card-kicker">Learning path · {n_hyb} labs</p>
     <h3><a href="hybrid/index.html">Hybrid management with Azure Arc</a></h3></div></div>
     <p>One Windows Server 2025 VM per person. Connect it to Azure Arc, unlock the Software Assurance benefits, and use Hotpatch, Azure Policy, Azure Monitor, Change Tracking, Defender for Cloud and Windows Admin Center in Azure. Every lab ends with customer talking points.</p>
     <ol class="mini">{hyb_list}</ol>
     <p class="card-foot"><a href="hybrid/index.html">Start the hybrid track ›</a></p>
   </article>
   <article class="card">
-    <div class="card-head"><span class="ico c-red">{ICONS['security']}</span><div><p class="card-kicker">Level 300 · {n_sec} labs</p>
+    <div class="card-head"><span class="ico c-red">{ICONS['security']}</span><div><p class="card-kicker">Learning path · {n_sec} labs</p>
     <h3><a href="security/index.html">Securing Windows Server</a></h3></div></div>
     <p>Four VMs, one domain, and an attacker. Each lab shows the attack first, then builds the control that stops it: passwords and lockout, Credential Guard, App Control, Protected Users, RODC, delegation, Sentinel, IPsec and BitLocker.</p>
     <ol class="mini">{sec_list}</ol>
@@ -617,7 +603,6 @@ def home_page():
 
 <h2 class="section-title">What you need</h2>
 <div class="cards">
-  <div class="card plain"><h3>Level 100</h3><p>Only your lab VM and a Remote Desktop connection. Two 2-hour lab slots cover the whole level.</p></div>
   <div class="card plain"><h3>Hybrid track</h3><p>A Windows Server 2025 VM (your instructor provides one), an Azure subscription where you can create a resource group, and about two days.</p></div>
   <div class="card plain"><h3>Security track</h3><p>A Hyper-V host for four Generation 2 VMs with Secure Boot and a virtual TPM, plus Azure and Microsoft 365 trials for the cloud chapters.</p></div>
 </div>
