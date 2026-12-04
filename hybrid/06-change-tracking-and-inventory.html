@@ -23,7 +23,7 @@
 <main id="content" class="article">
 <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="../index.html">Labs</a></li><li><a href="index.html">Hybrid track</a></li></ol></nav>
 <article class="prose">
-<h1 id="lab-6-change-tracking-and-inventory-45-min-30-to-60-min-wait">Lab 6: Change Tracking and Inventory</h1><p class="meta"><span>Lab</span><span>4 min read</span><span>Lab time: 45 min + 30 to 60 min wait</span></p>
+<h1 id="lab-6-change-tracking-and-inventory-45-min-30-to-60-min-wait">Lab 6: Change Tracking and Inventory</h1><p class="meta"><span>Lab</span><span>5 min read</span><span>Lab time: 45 min + 30 to 60 min wait</span></p>
 <nav class="pager"><a href="05-azure-monitor.html">← Lab 5</a> <a href="index.html">Overview</a> <a href="07-microsoft-defender-for-cloud.html">Lab 7 →</a></nav>
 <p>In this lab you get a live inventory of your server (software, services, files, registry) and you catch a change someone made. It answers the classic incident question: "what changed on this server last night?"</p>
 <p><strong>What is it?</strong> Change Tracking and Inventory keeps a record of what's installed and running on each server, and logs <strong>every change</strong> with a timestamp. Think of it as a CCTV camera on the server's configuration. It uses the <strong>Azure Monitor Agent</strong> and sends its data to a <strong>Log Analytics workspace</strong>.</p>
@@ -94,14 +94,29 @@ Install-WindowsFeature -Name Telnet-Client</code></pre></div>
 <li>
 <p>Wait about <strong>30 minutes</strong>, then <strong>Refresh</strong> on <strong>Change tracking</strong>. <strong>Print Spooler</strong> shows up as <strong>Modified</strong>, category <strong>Windows Services</strong>, with the time. Select <strong>View</strong> in <strong>Change history</strong> to see the old and new values (state, startup type).</p>
 <p><img alt="Three service changes detected, including Print Spooler" src="../assets/hyb/images-lab06-11-changes.png?v=bea78cef" /></p>
-<p>You may also see services you didn't touch, like <strong>Smart Card Device Enumeration Service</strong>: Windows starts and stops some services on its own. That's real life too, and why you filter. Software changes, like 7-Zip, are collected less often than services: refresh again later. Telnet Client is a Windows <strong>feature</strong>, not installed software, so it may not show up.</p>
+<p>You may also see services you didn't touch, like <strong>Smart Card Device Enumeration Service</strong>: Windows starts and stops some services on its own. That's real life too, and why you filter. Telnet Client is a Windows <strong>feature</strong>, not installed software, so it doesn't show up.</p>
+<p>The next day, our server showed <strong>40 changes</strong>: 39 <strong>Modified</strong> (services Windows changes on its own, like <code>WaaSMedicSvc</code>) and 1 <strong>Added</strong>.</p>
+<p><img alt="40 changes after a day" src="../assets/hyb/images-lab06-12-changes-next-day.png?v=9732a21d" /></p>
 </li>
 <li>
-<p>Query the same data in your workspace &gt; <strong>Logs</strong> (KQL mode):</p>
+<p>Switch the view from <strong>List view</strong> to <strong>Graph view</strong>: you see the changes by type (<strong>Events</strong>, <strong>Files</strong>, <strong>Registry</strong>, <strong>Software</strong>, <strong>Windows Services</strong>) and by hour. A spike at an odd hour is where an investigation starts.</p>
+<p><img alt="Graph view: changes by type and by hour" src="../assets/hyb/images-lab06-13-graph-view.png?v=4616b401" /></p>
+</li>
+<li>
+<p>Back in <strong>List view</strong>, select the <strong>Added</strong> tile: <strong>7-Zip 26.06 (x64 edition)</strong>, category <strong>Software</strong>. Software is collected less often than services, so it can take longer to show up than the Spooler change.</p>
+<p><img alt="7-Zip detected as added software" src="../assets/hyb/images-lab06-14-software-added.png?v=0ede9a43" /></p>
+</li>
+<li>
+<p>Select <strong>Log Analytics</strong> in the toolbar: it opens <strong>Logs</strong> on your workspace. Run (KQL mode):</p>
 <div class="codeblock"><div class="code-head"><span>Kql</span><button type="button" class="copy">Copy</button></div><pre><code>ConfigurationChange
-| where TimeGenerated &gt; ago(2h)
-| project TimeGenerated, Computer, ConfigChangeType, SvcName, SoftwareName, SvcState, SvcStartupType
-| order by TimeGenerated desc</code></pre></div>
+| where TimeGenerated &gt; ago(24h) and SvcName == "Spooler"</code></pre></div>
+<p>Expand the <strong>WindowsServices / Modified</strong> row: <strong>SvcPreviousState</strong> Running, <strong>SvcState</strong> Stopped, <strong>SvcPreviousStartupType</strong> Auto, <strong>SvcStartupType</strong> Disabled, the account and the executable path. That's the evidence an investigation needs.</p>
+<p><img alt="The Print Spooler change in KQL, with before and after values" src="../assets/hyb/images-lab06-15-kql-spooler.png?v=f1cf53a0" /></p>
+</li>
+<li>
+<p>Now ask the same question in plain English: turn on <strong>Agent</strong> and type <strong>Recent Print Spooler changes</strong>. The <strong>Observability Agent</strong> writes and runs the query for you, then shows a table with the state and startup type <strong>before and after</strong>, and explains what it means.</p>
+<p><img alt="The Observability Agent answers &quot;Recent Print Spooler changes&quot;" src="../assets/hyb/images-lab06-16-agent-spooler.png?v=7c6af6c2" /></p>
+<p>It then suggests next questions, like <strong>Check other changes on WS25-VMnn</strong> or <strong>Show Windows event logs near that time</strong>. AI-generated answers can be wrong: check them against the data, as you did in step 15.</p>
 </li>
 <li>
 <p>Optional: in <strong>Change tracking</strong> &gt; <strong>Settings</strong>, add a file path to watch, for example <code>C:\LabConfig\*.ini</code>, then create and edit a file there.</p>
@@ -124,6 +139,7 @@ winget uninstall 7zip.7zip</code></pre></div>
 <ul>
 <li>An always-on <strong>inventory and change log</strong> for every server, like a CMDB that updates itself.</li>
 <li>Faster troubleshooting: "it worked yesterday" becomes a list of exact changes, with before and after values.</li>
+<li><strong>Ask in plain English:</strong> the Observability Agent turns "what changed on this server?" into the right query and explains the answer.</li>
 <li><strong>Included</strong> with Software Assurance or subscription licences through Windows Server Management enabled by Azure Arc; only ingestion is billed.</li>
 <li>Good opening question: "When an application breaks, how long does it take to find what changed?"</li>
 </ul>
